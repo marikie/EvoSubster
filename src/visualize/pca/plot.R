@@ -37,20 +37,7 @@ plot_metrics <- function(metrics_path, inertia, silhouette) {
   ggsave(metrics_path, arranged, dpi = 300, width = 12, height = 5, bg = "transparent")
 }
 
-build_classification_palette <- function(labels, label_name) {
-  labels <- unique(as.character(labels))
-  palette <- scales::hue_pal()(length(labels))
-  names(palette) <- labels
-  if (tolower(label_name %||% "") != "phylum") {
-    return(palette)
-  }
-
-  known_labels <- intersect(labels, names(PHYLUM_COLORS))
-  palette[known_labels] <- PHYLUM_COLORS[known_labels]
-  palette
-}
-
-plot_pca_scatter <- function(output_path, pca_data, species_labels, color_labels, cluster_labels, label_name, feature_desc, cluster_boundary = "none", show_labels = TRUE) {
+plot_pca_scatter <- function(output_path, pca_data, species_labels, color_labels, cluster_labels, label_name, feature_desc, cluster_boundary = "none", show_labels = TRUE, palette = NULL) {
   df <- tibble(
     PC1 = pca_data[, 1],
     PC2 = pca_data[, 2],
@@ -58,11 +45,14 @@ plot_pca_scatter <- function(output_path, pca_data, species_labels, color_labels
     label = color_labels,
     cluster = factor(cluster_labels)
   )
-  palette <- build_classification_palette(df$label, label_name)
+  if (is.null(palette)) palette <- build_classification_palette(df$label, label_name)
+  if (is.null(names(palette)) || anyNA(palette) || any(!df$label %in% names(palette))) {
+    stop("PCA scatter palette must contain a named color for every category.")
+  }
   classification_label <- stringr::str_to_title(label_name)
   boundary_mode <- tolower(cluster_boundary %||% "none")
   p <- ggplot(df, aes(x = .data$PC1, y = .data$PC2, color = .data$label)) +
-    geom_point(size = 3, alpha = 0.85) +
+    geom_point(size = 3, alpha = PCA_POINT_ALPHA) +
     {
       if (boundary_mode == "ellipse") {
         df_ellipses <- df %>%

@@ -22,7 +22,8 @@ stopifnot(file.rename(run,renamed))
 stopifnot(identical(discover_dataset_dirs(work), normalizePath(renamed)))
 relocated <- load_manifest_lookup(file.path(renamed,"metadata","metadata_manifest.json"))
 stopifnot(all(file.exists(vapply(relocated$lookup,function(x)x$metadata_path,character(1)))))
-stopifnot(identical(unname(build_classification_palette(c("Apicomplexa","Arthropoda"),"phylum")),c("#E69F00","#0072B2")))
+palette <- build_classification_palette(c("Apicomplexa", "Arthropoda"), "phylum")
+stopifnot(identical(palette, c(Apicomplexa = "#F8766D", Arthropoda = "#00BFC4")))
 payload <- jsonlite::fromJSON(file.path(renamed,"metadata","metadata_manifest.json"),simplifyVector=FALSE)
 for (i in seq_along(payload$organisms)) {
   payload$organisms[[i]]$accession <- NULL

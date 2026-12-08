@@ -1,6 +1,6 @@
 # Coordinate computation, plotting, and failure-safe run reporting.
 
-run_pca_for_indices <- function(vectors, feature_order, indices, output_prefix, plot_levels, metadata_records, files, classification_levels, species_labels, max_clusters, random_state, output_dir, cluster_boundary) {
+run_pca_for_indices <- function(vectors, feature_order, indices, output_prefix, plot_levels, metadata_records, files, classification_levels, species_labels, max_clusters, random_state, output_dir, cluster_boundary, palettes = NULL) {
   if (length(indices) < 2) stop(sprintf("%s PCA requires at least two samples.", output_prefix))
   projection <- compute_pca_projection(vectors, feature_order, indices)
   pca <- projection$pca
@@ -21,23 +21,25 @@ run_pca_for_indices <- function(vectors, feature_order, indices, output_prefix, 
   if (length(plot_levels) > 0) {
     for (level in plot_levels) {
       color_labels <- vapply(metadata_records[indices], function(rec) rec$classifications[[level]] %||% "Unknown", character(1))
+      palette <- palettes[[level]]
 
       # Original: Labels + Boundary (if enabled)
       plot_path <- file.path(output_dir, sprintf("pca_2d_clusters_%s_%s.png", output_prefix, gsub(" ", "_", level)))
-      plot_pca_scatter(plot_path, pca_data, species_labels[indices], color_labels, cluster_labels, level, feature_desc, cluster_boundary = cluster_boundary, show_labels = TRUE)
+      plot_pca_scatter(plot_path, pca_data, species_labels[indices], color_labels, cluster_labels, level, feature_desc, cluster_boundary = cluster_boundary, show_labels = TRUE, palette = palette)
 
       # Variant 1: No Labels + Boundary (if enabled) (_noName)
       plot_path_noName <- file.path(output_dir, sprintf("pca_2d_clusters_%s_%s_noName.png", output_prefix, gsub(" ", "_", level)))
-      plot_pca_scatter(plot_path_noName, pca_data, species_labels[indices], color_labels, cluster_labels, level, feature_desc, cluster_boundary = cluster_boundary, show_labels = FALSE)
+      plot_pca_scatter(plot_path_noName, pca_data, species_labels[indices], color_labels, cluster_labels, level, feature_desc, cluster_boundary = cluster_boundary, show_labels = FALSE, palette = palette)
 
       # Variant 2: No Labels + No Boundary (_pcaOnly_noName)
       plot_path_pcaOnly <- file.path(output_dir, sprintf("pca_2d_clusters_%s_%s_pcaOnly_noName.png", output_prefix, gsub(" ", "_", level)))
-      plot_pca_scatter(plot_path_pcaOnly, pca_data, species_labels[indices], color_labels, cluster_labels, level, feature_desc, cluster_boundary = "none", show_labels = FALSE)
+      plot_pca_scatter(plot_path_pcaOnly, pca_data, species_labels[indices], color_labels, cluster_labels, level, feature_desc, cluster_boundary = "none", show_labels = FALSE, palette = palette)
     }
   }
   cluster_color_labels <- as.character(cluster_labels)
+  cluster_palette <- build_classification_palette(cluster_color_labels, "cluster")
   cluster_plot_path <- file.path(output_dir, sprintf("pca_2d_clusters_%s_cluster.png", output_prefix))
-  plot_pca_scatter(cluster_plot_path, pca_data, species_labels[indices], cluster_color_labels, cluster_labels, "cluster", feature_desc, cluster_boundary = "none")
+  plot_pca_scatter(cluster_plot_path, pca_data, species_labels[indices], cluster_color_labels, cluster_labels, "cluster", feature_desc, cluster_boundary = "none", palette = cluster_palette)
   save_results(
     file.path(output_dir, sprintf("clustering_results_%s.csv", output_prefix)),
     files[indices],
@@ -46,11 +48,11 @@ run_pca_for_indices <- function(vectors, feature_order, indices, output_prefix, 
     metadata_records[indices],
     classification_levels
   )
-  list(best_k = cluster_info$best_k, processed = length(indices), projection = projection)
+  list(best_k = cluster_info$best_k, processed = length(indices), palette = pca_palette_record(cluster_palette), projection = projection)
 }
 
-process_variant <- function(vectors, feature_order, indices_all, variant_label, plot_levels, metadata_records, files, classification_levels, species_labels, max_clusters, random_state, output_dir, cluster_boundary) {
-  result <- run_pca_for_indices(vectors, feature_order, indices_all, variant_label, plot_levels, metadata_records, files, classification_levels, species_labels, max_clusters, random_state, output_dir, cluster_boundary)
+process_variant <- function(vectors, feature_order, indices_all, variant_label, plot_levels, metadata_records, files, classification_levels, species_labels, max_clusters, random_state, output_dir, cluster_boundary, palettes = NULL) {
+  result <- run_pca_for_indices(vectors, feature_order, indices_all, variant_label, plot_levels, metadata_records, files, classification_levels, species_labels, max_clusters, random_state, output_dir, cluster_boundary, palettes)
   list(variant=variant_label, normal=result)
 }
 
@@ -113,6 +115,17 @@ main <- function() {
   plot_levels <- setdiff(classification_levels, "species")
 
   indices_all <- seq_along(inputs$logratio_vectors)
+  palettes <- setNames(lapply(plot_levels, function(level) {
+    labels <- vapply(inputs$metadata_records, function(rec) rec$classifications[[level]] %||% "Unknown", character(1))
+    build_classification_palette(labels, level)
+  }), plot_levels)
+  audit$settings$plot_style <- list(
+    version = PCA_PALETTE_VERSION, method = "scales::hue_pal()",
+    label_order = "first occurrence in collected samples",
+    packages = list(scales = as.character(utils::packageVersion("scales"))),
+    taxonomy = lapply(palettes, pca_palette_record), clusters = list()
+  )
+  save_pca_audit(audit)
 
   logratio_result <- process_variant(
     inputs$logratio_vectors,
@@ -127,8 +140,10 @@ main <- function() {
     args$max_clusters,
     args$random_state,
     output_dir,
-    args$cluster_boundary
+    args$cluster_boundary,
+    palettes
   )
+  audit$settings$plot_style$clusters$logratio <- logratio_result$normal$palette
 
   observed_result <- process_variant(
     inputs$observed_vectors,
@@ -143,8 +158,10 @@ main <- function() {
     args$max_clusters,
     args$random_state,
     output_dir,
-    args$cluster_boundary
+    args$cluster_boundary,
+    palettes
   )
+  audit$settings$plot_style$clusters$observed <- observed_result$normal$palette
 
   # Export only from the CLI orchestration; direct plot/reproduction calls keep
   # their historical output filenames and consume the same PCA objects.

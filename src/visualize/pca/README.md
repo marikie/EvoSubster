@@ -8,6 +8,7 @@ individual modules.
 - `identity.R`: the shared Python identity-filter bridge.
 - `compute.R`: observed/logratio features, scaling, PCA, and cluster selection.
 - `diagnostics.R`: full-PC variance, rotation, scores, sample quality and contributions.
+- `palette.R`: historical hue colors in category encounter order and color-map records.
 - `plot.R`: standard scatter plots, boundaries, and metric plots.
 - `output.R`: result tables, loadings, and run/filter audit persistence.
 - `pipeline.R`: execution order and coordination of the modules.

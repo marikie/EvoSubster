@@ -965,6 +965,15 @@ for table conventions and the separate historical thesis backfill.
 usual output names. It no longer generates a separate `_filtered` analysis.
 With no identity options, no trios are excluded by identity or genus.
 
+All taxonomy ranks and cluster plots use the historical `scales::hue_pal()`
+colors, assigned in category encounter order. Unknown uses the same palette as
+other categories. Both analyses share taxonomy mappings from their common sample
+order; each analysis assigns its cluster colors independently. Changing the
+category count or encounter order can change colors. Exported backgrounds remain
+transparent. `pca_run_settings.json` records `plot_style` with the hue method,
+version, `scales` version, and actual taxonomy/cluster color mappings. Palette
+assignment does not consume random numbers or change PCA or clustering.
+
 ```bash
 Rscript src/visualize/pca_2d.R results/giw2026 \
   --ingroup-idt-threshold 90 --outgroup-idt-threshold 80 \

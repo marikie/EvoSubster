@@ -25,12 +25,14 @@ test_modules <- function() {
   coordinates <- matrix(c(0, 0, 2, 0, 0, 2, 10, 10, 12, 10, 10, 12), ncol = 2, byrow = TRUE)
   labels <- rep(c("Mucoromycota", "Apicomplexa"), each = 3)
   clusters <- rep(1:2, each = 3)
+  palette <- pca$build_classification_palette(labels, "phylum")
+  stopifnot(identical(unname(palette), c("#F8766D", "#00BFC4")))
   build_plot <- function(boundary) {
     pca$plot_pca_scatter("unused.png", coordinates, letters[1:6], labels, clusters,
                          "phylum", "test", cluster_boundary = boundary, show_labels = FALSE)
   }
   plain <- ggplot2::ggplot_build(build_plot("none"))
-  stopifnot(length(plain$data) == 1, identical(plain$data[[1]]$colour, rep(c("#56B4E9", "#E69F00"), each = 3)))
+  stopifnot(length(plain$data) == 1, identical(plain$data[[1]]$colour, unname(palette[labels])))
   hull <- ggplot2::ggplot_build(build_plot("hull"))
   stopifnot(length(hull$data) == 2)
   hull_data <- hull$data[[2]]

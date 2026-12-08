@@ -21,17 +21,6 @@ HULL_EXPANSION <- 1.10
 IDENTITY_PREFIX <- "# substitution percent identity:"
 DEFAULT_TSV_PATTERN <- "*_ncds.tsv"
 CLASSIFICATION_ORDER <- c("domain", "kingdom", "phylum", "class", "order", "family", "genus", "species")
-PHYLUM_COLORS <- c(
-  Apicomplexa = "#E69F00",
-  Arthropoda = "#0072B2",
-  Ascomycota = "#009E73",
-  Basidiomycota = "#F0E442",
-  Chordata = "#D55E00",
-  Cnidaria = "#CC79A7",
-  Mucoromycota = "#56B4E9",
-  Oomycota = "#000000",
-  Unknown = "#999999"
-)
 
 invisible(utils::globalVariables(c("mutNum", "totalRootNum", "mutType")))
 
