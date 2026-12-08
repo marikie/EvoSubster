@@ -41,13 +41,20 @@ determine_clusters <- function(data, max_clusters, seed) {
 compute_pca_projection <- function(vectors, feature_order, indices) {
   subset_vectors <- vectors[indices]
   matrix_data <- do.call(rbind, subset_vectors)
+  if (nrow(matrix_data) < 2 || ncol(matrix_data) < 2) {
+    stop("PCA requires at least two samples and two features.")
+  }
+  if (any(!is.finite(matrix_data))) stop("PCA input contains nonfinite values.")
   feature_sd <- apply(matrix_data,2,sd)
   feature_sd[!is.finite(feature_sd) | feature_sd == 0] <- 1
   scaled_data <- scale(matrix_data,scale=feature_sd)
+  if (!any(scaled_data != 0)) stop("PCA input has globally zero variance.")
   pca <- prcomp(scaled_data, center = FALSE, scale. = FALSE)
   pca_data <- pca$x[, 1:2, drop = FALSE]
   if (is.null(colnames(pca$rotation))) {
     colnames(pca$rotation) <- feature_order
   }
-  list(pca = pca, data = pca_data)
+  list(pca = pca, data = pca_data,
+       preprocessing = list(center = unname(attr(scaled_data, "scaled:center")),
+                            scale = unname(feature_sd)))
 }

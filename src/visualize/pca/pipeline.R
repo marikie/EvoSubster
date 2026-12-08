@@ -46,7 +46,7 @@ run_pca_for_indices <- function(vectors, feature_order, indices, output_prefix, 
     metadata_records[indices],
     classification_levels
   )
-  list(best_k = cluster_info$best_k, processed = length(indices))
+  list(best_k = cluster_info$best_k, processed = length(indices), projection = projection)
 }
 
 process_variant <- function(vectors, feature_order, indices_all, variant_label, plot_levels, metadata_records, files, classification_levels, species_labels, max_clusters, random_state, output_dir, cluster_boundary) {
@@ -145,6 +145,14 @@ main <- function() {
     output_dir,
     args$cluster_boundary
   )
+
+  # Export only from the CLI orchestration; direct plot/reproduction calls keep
+  # their historical output filenames and consume the same PCA objects.
+  diagnostics <- lapply(list(logratio = logratio_result, observed = observed_result), function(result) {
+    compute_pca_diagnostics(result$normal$projection, inputs$reference_order,
+                            inputs$files, inputs$metadata_records, indices_all)
+  })
+  write_pca_diagnostics(diagnostics, file.path(output_dir, "diagnostics"))
 
   message("PCA clustering completed successfully.")
   message(sprintf("Datasets processed: %d", length(inputs$dataset_status)))

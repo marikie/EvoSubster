@@ -953,6 +953,14 @@ file; complete final alignment parameter blocks remain mandatory. Missing or unu
 taxonomy is reported without downloading replacements.
 
 
+Each CLI run also writes full-PC numeric diagnostics under
+`<output_dir>/diagnostics/`: variance/eigenvalues, rotation loadings, sample scores,
+and sample cos-squared/contribution tables for both variants. Sample paths and
+input-order indices preserve identity across duplicate basenames. The JSON
+settings record formulas, numerical-zero handling, variance targets, and actual
+preprocessing values. See [the PCA module documentation](src/visualize/pca/README.md)
+for table conventions and the separate historical thesis backfill.
+
 `pca_2d.R` produces one logratio and one observed-frequency analysis, using the
 usual output names. It no longer generates a separate `_filtered` analysis.
 With no identity options, no trios are excluded by identity or genus.

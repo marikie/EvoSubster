@@ -44,6 +44,26 @@ class PCAManifestMainTests(unittest.TestCase):
                 path=root/'pca'/f'clustering_results_{variant}.csv'
                 self.assertTrue(path.is_file(),result.stderr)
                 self.assertEqual(len(path.read_text().splitlines()),3)
+                with path.open() as handle:
+                    original = list(csv.DictReader(handle))
+                self.assertEqual(list(original[0])[:10], [
+                    'file', 'accession', 'short_name', 'date', 'metadata_genus',
+                    'species', 'dataset', 'cluster', 'PC1', 'PC2'])
+                diagnostics = root/'pca/diagnostics'
+                for table in ('variance', 'loadings', 'scores', 'sample_metrics'):
+                    self.assertTrue((diagnostics/f'pca_{table}_{variant}.csv').is_file())
+                with (diagnostics/f'pca_scores_{variant}.csv').open() as handle:
+                    scores = list(csv.DictReader(handle))
+                self.assertEqual([int(row['sample_index']) for row in scores], [1, 2])
+                for old, new in zip(original, scores):
+                    self.assertEqual(old['file'], Path(new['input_path']).name)
+                    for field in ('dataset', 'accession', 'short_name'):
+                        self.assertEqual(old[field], new[field])
+                    for pc in ('PC1', 'PC2'):
+                        self.assertEqual(float(old[pc]), float(new[pc]))
+            diagnostic_settings = json.loads((root/'pca/diagnostics/pca_diagnostics_settings.json').read_text())
+            self.assertEqual(len(diagnostic_settings['generated_files']), 9)
+
 
     def test_all_excluded_records_saved(self):
         with tempfile.TemporaryDirectory(dir=ROOT/'tmp/codex',prefix='pca-excluded-') as tmp:
