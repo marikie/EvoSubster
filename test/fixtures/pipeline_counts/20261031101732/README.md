@@ -17,7 +17,7 @@ block that explains the differences from the historical counts.
 Before full validation, activate the repository environment:
 
 ```bash
-rtk proxy bash -c 'source .venv/bin/activate && python3 scripts/codex_checks.py --queue-pipeline'
+rtk proxy bash -c 'source .venv/bin/activate && python3 .codex/scripts/codex_checks.py --queue-pipeline'
 ```
 
 The worker verifies every input's bytes and FASTA ID order, and checks all eight

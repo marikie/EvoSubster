@@ -1,11 +1,12 @@
 # Large data (Noble: don't track generated/large files)
-AI_outputs/
-results/
-genomes/
-log/
-docs/
 eg_results/Arccen1_Ampcit2_Ampzal3/20260418/intermediateFiles/
 eg_results/Arccen1_Ampcit2_Ampzal3/20260418/metadata/
+results/
+genomes/
+AI_outputs/
+log/
+.codex/docs/
+.conductor/
 .venv
 
 # Large intermediate files
@@ -40,7 +41,7 @@ Thumbs.db
 archive/
 doc/trio-candis/
 doc/*.log
-docs/reviews/
+/.codex/docs/reviews/
 
 # Claude Code task tracking
 tasks/
@@ -62,7 +63,6 @@ tmp/
 
 # .md files (documentation, not code)
 CLAUDE.md
-codex-about-statistics-visualization.md
 
 # Sample data and standalone docs kept local-only, not tracked in git
 /Primates_tree.nwk
@@ -72,4 +72,4 @@ codex-about-statistics-visualization.md
 /trio_selection.html
 
 # Conference-specific plots stay local-only.
-/scripts/plot_pca_conference_highlight.R
+/.codex/scripts/plot_pca_conference_highlight.R

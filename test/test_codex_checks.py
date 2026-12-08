@@ -13,7 +13,7 @@ from unittest.mock import patch
 
 
 REPO = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location("codex_checks", REPO / "scripts/codex_checks.py")
+spec = importlib.util.spec_from_file_location("codex_checks", REPO / ".codex/scripts/codex_checks.py")
 checks = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(checks)
 
@@ -73,6 +73,9 @@ def create_test_inputs(root):
 
 
 class CodexChecksTests(unittest.TestCase):
+    def test_default_root_is_repository_after_relocation(self):
+        self.assertEqual(checks.ROOT, REPO)
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="codex checks ")
         self.addCleanup(self.temporary.cleanup)
@@ -380,7 +383,7 @@ class CodexChecksTests(unittest.TestCase):
         self.test_worker_failure_recorded()
 
     def test_hook_json_and_malformed_event(self):
-        command = [sys.executable, str(REPO / "scripts/codex_checks.py"), "--root", str(self.root)]
+        command = [sys.executable, str(REPO / ".codex/scripts/codex_checks.py"), "--root", str(self.root)]
         result = subprocess.run(command, input=json.dumps(self.event("*** Update File: README.md")),
                                 text=True, capture_output=True)
         self.assertEqual(result.returncode, 0)

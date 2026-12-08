@@ -16,6 +16,8 @@ import time
 from datetime import datetime, timezone
 
 REPO = Path(__file__).resolve().parents[1]
+if REPO.name == '.codex':
+    REPO = REPO.parent
 sys.path.insert(0, str(REPO/'src/lib'))
 import run_manifest as runs
 
@@ -176,8 +178,9 @@ def init(args):
     directory.mkdir(parents=True)
     for name in ('logs','status','runs','tmp'): (directory/name).mkdir()
     code=directory/'code'
-    for name in ('src','config','scripts'):
+    for name in ('src','config'):
         shutil.copytree(repo/name,code/name,ignore=shutil.ignore_patterns('__pycache__'))
+    shutil.copytree(repo/'.codex/scripts',code/'scripts',ignore=shutil.ignore_patterns('__pycache__'))
     tool_source=last_bin.parent
     last_bin=code/'tools/last-1654/bin'
     shutil.copytree(tool_source/'bin',last_bin)

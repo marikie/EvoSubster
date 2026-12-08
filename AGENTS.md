@@ -4,7 +4,7 @@
 
 EvoSubster compares an outgroup and two ingroup genomes to measure substitution patterns. Bash entry points are `src/sbst_fromDwl.sh` (downloads/tree selection) and `src/sbst.sh` (existing FASTA files). Helpers live in `src/select/`, `src/align/`, `src/count/`, `src/metrics/`, and `src/lib/`; analysis and reporting live in `src/statistics/`, `src/visualize/`, and `src/report/`.
 
-Use `test/` for tests, `test/fixtures/` for fixtures, `config/` for YAML defaults, and `drivers/` and `scripts/` for run wrappers. Documentation assets are in `doc/figures/`, example outputs in `eg_results/`, and design notes in `docs/`.
+Use `test/` for tests, `test/fixtures/` for fixtures, `config/` for YAML defaults, and `drivers/` and `.codex/scripts/` for run wrappers. Documentation assets are in `doc/figures/`, example outputs in `eg_results/`, and design notes in `.codex/docs/`. Store future Codex plans, designs, and reviews under `.codex/docs/`.
 
 ## Build, Test, and Development Commands
 
@@ -38,17 +38,7 @@ History uses imperative subjects, often prefixed `fix:`, `feat:`, `refactor:`, `
 
 ## Configuration & Agent Instructions
 
-Keep genomes, generated results, MAFs, and training caches untracked. Prefer CLI path overrides to machine-specific YAML edits. Agents must follow `/home/mrk/.codex/RTK.md` and prefix shell commands with `rtk`; use `rtk proxy` when needed.
-
-## Figure Background Convention
-
-Default all newly created or modified figures to transparent canvas, panel,
-legend, and other decorative backgrounds. An explicit user request for a
-background takes precedence. Preserve fills that encode data, including white
-bars and white heatmap cells. Use formats that support transparency by default;
-if the user requests a format without transparency support, ask for the desired
-background instead of silently choosing one. Apply backgrounds explicitly to
-each plot and graphics device rather than changing process-wide theme defaults.
+Keep genomes, generated results, MAFs, and training caches untracked. Prefer CLI path overrides to machine-specific YAML edits. Read and follow the common rules in `/home/mrk/.codex/RTK.md`.
 
 ## LAST Training Identity Convention
 
@@ -108,7 +98,7 @@ can discover it.
 
 Project hooks are in `.codex/hooks.json`; after restarting Codex, review and trust
 them with `/hooks`. Until trusted, Codex skips these hooks. Their helper is
-`scripts/codex_checks.py`, using Python's standard library and Linux `flock`.
+`.codex/scripts/codex_checks.py`, using Python's standard library and Linux `flock`.
 
 After `apply_patch` (including its Edit/Write aliases):
 
@@ -148,7 +138,7 @@ Logs and per-run `result.json` files are retained for inspection and are untrack
 Before declaring a relevant change validated, inspect the background result with:
 
 ```bash
-rtk proxy python3 scripts/codex_checks.py --status
+rtk proxy python3 .codex/scripts/codex_checks.py --status
 ```
 
 `queued` or `running` means validation is pending, not successful. Read the `log`
@@ -157,7 +147,7 @@ later request can restart it; stale `running` status alone is not success.
 To explicitly retry or validate edits made through shell commands or other tools:
 
 ```bash
-rtk proxy python3 scripts/codex_checks.py --queue-pipeline
+rtk proxy python3 .codex/scripts/codex_checks.py --queue-pipeline
 ```
 
 The edit hook observes patch tools, not arbitrary writes by shell commands or
@@ -180,7 +170,7 @@ still apply. Restart Codex to load rule changes.
 <claude-mem-context>
 # Memory Context
 
-# [evo-subster] recent context, 2026-12-08 1:04am UTC
+# [evo-subster] recent context, 2026-12-08 1:27am UTC
 
 Legend: 🎯session 🔴bugfix 🟣feature 🔄refactor ✅change 🔵discovery ⚖️decision
 Format: ID TIME TYPE TITLE

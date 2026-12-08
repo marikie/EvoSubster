@@ -5,12 +5,26 @@ import tempfile
 import unittest
 from unittest.mock import patch
 import subprocess
+import shutil
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-SPEC = importlib.util.spec_from_file_location('retry_campaign', ROOT/'scripts/retry_campaign.py')
+SPEC = importlib.util.spec_from_file_location('retry_campaign', ROOT/'.codex/scripts/retry_campaign.py')
 
 
 class RetryCampaignTests(unittest.TestCase):
+    def test_repository_and_snapshot_roots(self):
+        self.assertEqual(self.module().REPO, ROOT)
+        snapshot = self.root / 'code'
+        (snapshot / 'scripts').mkdir(parents=True)
+        snapshot_script = snapshot / 'scripts' / 'retry_campaign.py'
+        shutil.copyfile(SPEC.origin, snapshot_script)
+        shutil.copytree(ROOT / 'src/lib', snapshot / 'src/lib')
+        result = subprocess.run(
+            [sys.executable, str(snapshot_script), '--help'],
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

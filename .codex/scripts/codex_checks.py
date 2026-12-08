@@ -18,7 +18,7 @@ import threading
 import time
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 UNIT_TESTS = (
     "test_single_sbst_2TSVs", "test_single_sbst_2TSVs_errprob", "test_subRatio"
 )
@@ -138,7 +138,7 @@ def counting_tsv_paths(date):
 def compare_counting_tsvs(root, results_dir, date, log):
     """Compare bytes against the saved historical TSVs, without normalization."""
     baseline = baseline_dir(root)
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src/lib"))
+    sys.path.insert(0, str(ROOT / "src/lib"))
     import run_manifest as manifests
     try:
         found = manifests.discover(results_dir)
@@ -366,7 +366,7 @@ def pipeline_worker(root, lock_fd):
                     code = 1
                 else:
                     try:
-                        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src/lib"))
+                        sys.path.insert(0, str(ROOT / "src/lib"))
                         import run_manifest as manifests
                         manifests.validated(manifests.discover(run_dir / "results")[0], complete=True)
                     except (OSError, ValueError, KeyError) as error:
