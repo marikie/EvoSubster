@@ -61,7 +61,7 @@ tmp/
 *.bak
 
 # .md files (documentation, not code)
-AGENTS.md
+CLAUDE.md
 codex-about-statistics-visualization.md
 
 # Sample data and standalone docs kept local-only, not tracked in git
