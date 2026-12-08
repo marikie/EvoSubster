@@ -24,9 +24,9 @@ rtk proxy Rscript test/test_trio_selection_helpers.R
 rtk proxy bash test/test_train_cache.sh
 ```
 
-## Coding Style & Naming Conventions
+## Coding Style
 
-Match surrounding code: Python uses four-space indentation; R generally uses two spaces and `<-`; preserve each Bash file's indentation. Prefer `snake_case` functions and descriptive filenames, with uppercase shell configuration variables. Quote shell paths. No repository-wide formatter or lint configuration is checked in.
+Before writing, editing, or reviewing code, read and follow the [Coding Style Guide](.codex/docs/coding-style.md).
 
 ## Testing Guidelines
 

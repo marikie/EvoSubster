@@ -5,7 +5,8 @@ results/
 genomes/
 AI_outputs/
 log/
-.codex/docs/
+/.codex/docs/*
+!/.codex/docs/coding-style.md
 .conductor/
 .venv
 
