@@ -800,40 +800,40 @@ _Amphilophus zaliosus_ is slimmer and faster. It lives only in Lake Apoyo in Nic
 Together, these species show how fish from the same family can evolve to look and behave very differently depending on where and how they live — from quiet shallow waters to powerful lake predators.
 
 Single-base substitution spectrum for _Amphilophus citrinellus_ (whole genome):
-![ampCit_norm](./eg_results/Arccen1_Ampcit2_Ampzal3/20260418/figs/Ampcit2/singlenuc/ratio/GCA_013435755.1_Ampcit2_20260418_norm-1.png)
+![ampCit_norm](./doc/eg_results/Arccen1_Ampcit2_Ampzal3/20260418/figs/Ampcit2/singlenuc/ratio/GCA_013435755.1_Ampcit2_20260418_norm-1.png)
 
 Single-base substitution spectrum for _Amphilophus citrinellus_ (non-coding region):
-![ampCit_norm](./eg_results/Arccen1_Ampcit2_Ampzal3/20260418/figs/Ampcit2/singlenuc/ratio/GCA_013435755.1_Ampcit2_20260418_ncds_norm-1.png)
+![ampCit_norm](./doc/eg_results/Arccen1_Ampcit2_Ampzal3/20260418/figs/Ampcit2/singlenuc/ratio/GCA_013435755.1_Ampcit2_20260418_ncds_norm-1.png)
 
 Single-base substitution spectrum for _Amphilophus zaliosus_ (whole genome):
-![ampZal_norm](./eg_results/Arccen1_Ampcit2_Ampzal3/20260418/figs/Ampzal3/singlenuc/ratio/GCA_015108585.1_Ampzal3_20260418_norm-1.png)
+![ampZal_norm](./doc/eg_results/Arccen1_Ampcit2_Ampzal3/20260418/figs/Ampzal3/singlenuc/ratio/GCA_015108585.1_Ampzal3_20260418_norm-1.png)
 
 Single-base substitution spectrum for _Amphilophus zaliosus_ (non-coding region):
-![ampZal_norm](./eg_results/Arccen1_Ampcit2_Ampzal3/20260418/figs/Ampzal3/singlenuc/ratio/GCA_015108585.1_Ampzal3_20260418_ncds_norm-1.png)
+![ampZal_norm](./doc/eg_results/Arccen1_Ampcit2_Ampzal3/20260418/figs/Ampzal3/singlenuc/ratio/GCA_015108585.1_Ampzal3_20260418_ncds_norm-1.png)
 
 Log-scaled single-base substitution spectrum for _Amphilophus citrinellus_ (whole genome):
-![ampCit_norm_log](./eg_results/Arccen1_Ampcit2_Ampzal3/20260418/figs/Ampcit2/singlenuc/log-ratio/GCA_013435755.1_Ampcit2_20260418_logRatio-1.png)
+![ampCit_norm_log](./doc/eg_results/Arccen1_Ampcit2_Ampzal3/20260418/figs/Ampcit2/singlenuc/log-ratio/GCA_013435755.1_Ampcit2_20260418_logRatio-1.png)
 
 Log-scaled single-base substitution spectrum for _Amphilophus citrinellus_ (non-coding region):
-![ampCit_norm_log](./eg_results/Arccen1_Ampcit2_Ampzal3/20260418/figs/Ampcit2/singlenuc/log-ratio/GCA_013435755.1_Ampcit2_20260418_ncds_logRatio-1.png)
+![ampCit_norm_log](./doc/eg_results/Arccen1_Ampcit2_Ampzal3/20260418/figs/Ampcit2/singlenuc/log-ratio/GCA_013435755.1_Ampcit2_20260418_ncds_logRatio-1.png)
 
 Log-scaled single-base substitution spectrum for _Amphilophus zaliosus_ (whole genome):
-![ampZal_norm_log](./eg_results/Arccen1_Ampcit2_Ampzal3/20260418/figs/Ampzal3/singlenuc/log-ratio/GCA_015108585.1_Ampzal3_20260418_logRatio-1.png)
+![ampZal_norm_log](./doc/eg_results/Arccen1_Ampcit2_Ampzal3/20260418/figs/Ampzal3/singlenuc/log-ratio/GCA_015108585.1_Ampzal3_20260418_logRatio-1.png)
 
 Log-scaled single-base substitution spectrum for _Amphilophus zaliosus_ (non-coding region):
-![ampZal_norm_log](./eg_results/Arccen1_Ampcit2_Ampzal3/20260418/figs/Ampzal3/singlenuc/log-ratio/GCA_015108585.1_Ampzal3_20260418_ncds_logRatio-1.png)
+![ampZal_norm_log](./doc/eg_results/Arccen1_Ampcit2_Ampzal3/20260418/figs/Ampzal3/singlenuc/log-ratio/GCA_015108585.1_Ampzal3_20260418_ncds_logRatio-1.png)
 
 Dinucleotide substitution spectrum for _Amphilophus citrinellus_ (whole genome):
-![ampCit_dinuc](./eg_results/Arccen1_Ampcit2_Ampzal3/20260418/figs/Ampcit2/dinuc/GCA_013435755.1_Ampcit2_20260418_dinuc.tsv-1.png)
+![ampCit_dinuc](./doc/eg_results/Arccen1_Ampcit2_Ampzal3/20260418/figs/Ampcit2/dinuc/GCA_013435755.1_Ampcit2_20260418_dinuc.tsv-1.png)
 
 Dinucleotide substitution spectrum for _Amphilophus citrinellus_ (non-coding):
-![ampCit_dinuc](./eg_results/Arccen1_Ampcit2_Ampzal3/20260418/figs/Ampcit2/dinuc/GCA_013435755.1_Ampcit2_20260418_dinuc_ncds.tsv-1.png)
+![ampCit_dinuc](./doc/eg_results/Arccen1_Ampcit2_Ampzal3/20260418/figs/Ampcit2/dinuc/GCA_013435755.1_Ampcit2_20260418_dinuc_ncds.tsv-1.png)
 
 Dinucleotide substitution spectrum for _Amphilophus zaliosus_ (whole genome):
-![ampZal_dinuc](./eg_results/Arccen1_Ampcit2_Ampzal3/20260418/figs/Ampzal3/dinuc/GCA_015108585.1_Ampzal3_20260418_dinuc.tsv-1.png)
+![ampZal_dinuc](./doc/eg_results/Arccen1_Ampcit2_Ampzal3/20260418/figs/Ampzal3/dinuc/GCA_015108585.1_Ampzal3_20260418_dinuc.tsv-1.png)
 
 Dinucleotide substitution spectrum for _Amphilophus zaliosus_ (non-coding region):
-![ampZal_dinuc](./eg_results/Arccen1_Ampcit2_Ampzal3/20260418/figs/Ampzal3/dinuc/GCA_015108585.1_Ampzal3_20260418_dinuc_ncds.tsv-1.png)
+![ampZal_dinuc](./doc/eg_results/Arccen1_Ampcit2_Ampzal3/20260418/figs/Ampzal3/dinuc/GCA_015108585.1_Ampzal3_20260418_dinuc_ncds.tsv-1.png)
 
 ### Spectrum shape clustering and taxonomy
 

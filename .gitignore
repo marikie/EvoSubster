@@ -1,6 +1,6 @@
 # Large data (Noble: don't track generated/large files)
-eg_results/Arccen1_Ampcit2_Ampzal3/20260418/intermediateFiles/
-eg_results/Arccen1_Ampcit2_Ampzal3/20260418/metadata/
+doc/eg_results/Arccen1_Ampcit2_Ampzal3/20260418/intermediateFiles/
+doc/eg_results/Arccen1_Ampcit2_Ampzal3/20260418/metadata/
 results/
 genomes/
 AI_outputs/
