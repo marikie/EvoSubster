@@ -4,7 +4,7 @@
 
 EvoSubster compares an outgroup and two ingroup genomes to measure substitution patterns. Bash entry points are `src/sbst_fromDwl.sh` (downloads/tree selection) and `src/sbst.sh` (existing FASTA files). Helpers live in `src/select/`, `src/align/`, `src/count/`, `src/metrics/`, and `src/lib/`; analysis and reporting live in `src/statistics/`, `src/visualize/`, and `src/report/`.
 
-Use `test/` for tests, `test/fixtures/` for fixtures, `config/` for YAML defaults, and `drivers/` and `.codex/scripts/` for run wrappers. Documentation assets are in `doc/figures/`, example outputs in `eg_results/`, and design notes in `.codex/docs/`. Store future Codex plans, designs, and reviews under `.codex/docs/`.
+Use `test/` for tests, `test/fixtures/` for fixtures, `config/` for YAML defaults, and `drivers/` and `.codex/scripts/` for run wrappers. Documentation assets are in `doc/figures/`, example outputs in `doc/eg_results/`, and design notes in `.codex/docs/`. Store future Codex plans, designs, and reviews under `.codex/docs/`.
 
 ## Build, Test, and Development Commands
 
@@ -170,7 +170,7 @@ still apply. Restart Codex to load rule changes.
 <claude-mem-context>
 # Memory Context
 
-# [evo-subster] recent context, 2026-12-08 1:27am UTC
+# [evo-subster] recent context, 2026-12-14 6:12am UTC
 
 Legend: 🎯session 🔴bugfix 🟣feature 🔄refactor ✅change 🔵discovery ⚖️decision
 Format: ID TIME TYPE TITLE
