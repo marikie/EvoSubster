@@ -73,6 +73,14 @@ Store durable outputs and reusable caches in dedicated locations outside disposa
 scratch directories. Never delete other tasks' data or `tmp/codex-checks/` logs and
 results; those remain governed by the Codex Automatic Checks instructions below.
 
+## Codex Conductor Outputs
+
+For this repository, override the conductor skill's default output location
+with `.codex/conductor/`, relative to the repository root. Store all conductor
+outputs there, including context packets, task cards, handoffs, and decisions.
+Pass this project-specific output path explicitly to delegated workers and
+helper scripts when using the conductor skill.
+
 ## Codex Implementation Delegation
 
 After the user approves an implementation plan and the session leaves Plan mode,

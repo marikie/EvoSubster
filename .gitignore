@@ -3,11 +3,11 @@ doc/eg_results/Arccen1_Ampcit2_Ampzal3/20260418/intermediateFiles/
 doc/eg_results/Arccen1_Ampcit2_Ampzal3/20260418/metadata/
 results/
 genomes/
-AI_outputs/
 log/
 /.codex/docs/*
+/.codex/automatic_research_by_ai
 !/.codex/docs/coding-style.md
-.conductor/
+/.codex/conductor/
 .venv
 
 # Large intermediate files
@@ -36,7 +36,6 @@ __pycache__/
 .vscode/
 .claude/
 Thumbs.db
-.conductor/
 
 # Deprecated scripts (read-only reference)
 archive/
