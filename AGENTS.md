@@ -4,7 +4,7 @@
 
 EvoSubster compares an outgroup and two ingroup genomes to measure substitution patterns. Bash entry points are `src/sbst_fromDwl.sh` (downloads/tree selection) and `src/sbst.sh` (existing FASTA files). Helpers live in `src/select/`, `src/align/`, `src/count/`, `src/metrics/`, and `src/lib/`; analysis and reporting live in `src/statistics/`, `src/visualize/`, and `src/report/`.
 
-Use `test/` for tests, `test/fixtures/` for fixtures, `config/` for YAML defaults, and `drivers/` and `.codex/scripts/` for run wrappers. Documentation assets are in `doc/figures/`, example outputs in `doc/eg_results/`, and design notes in `.codex/docs/`. Store future Codex plans and designs under `.codex/docs/`, except for Superpowers documents governed by the Codex Superpowers Outputs rule below.
+Use `test/` for tests, `test/fixtures/` for fixtures, `config/` for YAML defaults, and `drivers/` and `.codex/scripts/` for run wrappers. Documentation assets are in `doc/figures/`, example outputs in `doc/eg_results/`, and design notes in `.codex/research/`. Store future Codex plans and designs under `.codex/research/`, except for Superpowers documents governed by the Codex Superpowers Outputs rule below.
 
 ## Build, Test, and Development Commands
 
