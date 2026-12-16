@@ -4,7 +4,7 @@
 
 EvoSubster compares an outgroup and two ingroup genomes to measure substitution patterns. Bash entry points are `src/sbst_fromDwl.sh` (downloads/tree selection) and `src/sbst.sh` (existing FASTA files). Helpers live in `src/select/`, `src/align/`, `src/count/`, `src/metrics/`, and `src/lib/`; analysis and reporting live in `src/statistics/`, `src/visualize/`, and `src/report/`.
 
-Use `test/` for tests, `test/fixtures/` for fixtures, `config/` for YAML defaults, and `drivers/` and `.codex/scripts/` for run wrappers. Documentation assets are in `doc/figures/`, example outputs in `doc/eg_results/`, and design notes in `.codex/docs/`. Store future Codex plans, designs, and reviews under `.codex/docs/`.
+Use `test/` for tests, `test/fixtures/` for fixtures, `config/` for YAML defaults, and `drivers/` and `.codex/scripts/` for run wrappers. Documentation assets are in `doc/figures/`, example outputs in `doc/eg_results/`, and design notes in `.codex/docs/`. Store future Codex plans and designs under `.codex/docs/`.
 
 ## Build, Test, and Development Commands
 
@@ -72,6 +72,13 @@ This is an agent cleanup policy, not a scheduled automatic deletion job.
 Store durable outputs and reusable caches in dedicated locations outside disposable
 scratch directories. Never delete other tasks' data or `tmp/codex-checks/` logs and
 results; those remain governed by the Codex Automatic Checks instructions below.
+
+## Codex Code Review Reports
+
+When the user requests a Codex code review, finish the review by saving a
+Markdown report under `.codex/agents/reviews/`, relative to the repository
+root. Create the directory if needed and use a distinct filename to preserve
+existing reports. Return the findings and saved report path in the chat.
 
 ## Codex Conductor Outputs
 

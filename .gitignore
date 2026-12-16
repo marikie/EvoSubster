@@ -40,7 +40,7 @@ Thumbs.db
 archive/
 doc/trio-candis/
 doc/*.log
-/.codex/docs/reviews/
+/.codex/agents/reviews/
 
 # Claude Code task tracking
 tasks/
