@@ -4,7 +4,7 @@
 
 EvoSubster compares an outgroup and two ingroup genomes to measure substitution patterns. Bash entry points are `src/sbst_fromDwl.sh` (downloads/tree selection) and `src/sbst.sh` (existing FASTA files). Helpers live in `src/select/`, `src/align/`, `src/count/`, `src/metrics/`, and `src/lib/`; analysis and reporting live in `src/statistics/`, `src/visualize/`, and `src/report/`.
 
-Use `test/` for tests, `test/fixtures/` for fixtures, `config/` for YAML defaults, and `drivers/` and `.codex/scripts/` for run wrappers. Documentation assets are in `doc/figures/`, example outputs in `doc/eg_results/`, and design notes in `.codex/docs/`. Store future Codex plans and designs under `.codex/docs/`.
+Use `test/` for tests, `test/fixtures/` for fixtures, `config/` for YAML defaults, and `drivers/` and `.codex/scripts/` for run wrappers. Documentation assets are in `doc/figures/`, example outputs in `doc/eg_results/`, and design notes in `.codex/docs/`. Store future Codex plans and designs under `.codex/docs/`, except for Superpowers documents governed by the Codex Superpowers Outputs rule below.
 
 ## Build, Test, and Development Commands
 
@@ -83,10 +83,22 @@ existing reports. Return the findings and saved report path in the chat.
 ## Codex Conductor Outputs
 
 For this repository, override the conductor skill's default output location
-with `.codex/conductor/`, relative to the repository root. Store all conductor
-outputs there, including context packets, task cards, handoffs, and decisions.
+with `.codex/agents/conductor/`, relative to the repository root. Store all
+conductor outputs there, including context packets, task cards, handoffs, and
+decisions.
 Pass this project-specific output path explicitly to delegated workers and
 helper scripts when using the conductor skill.
+
+## Codex Superpowers Outputs
+
+For this repository, store project-generated persistent Superpowers documents
+under `.codex/agents/superpowers/`, relative to the repository root. Use
+`plans/` for implementation plans and `specs/` for designs. Pass these paths
+explicitly to workers and helper scripts. This project rule overrides skill
+default output paths and plugin instructions to commit these local documents
+by path. Follow explicit user authorization and repository Git rules for any
+staging, commits, or pushes. Follow the Codex Temporary Files policy for
+scratch files and ephemeral diagnostics.
 
 ## Codex Implementation Delegation
 

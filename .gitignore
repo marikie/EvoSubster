@@ -6,7 +6,8 @@ genomes/
 log/
 /.codex/docs/*
 /.codex/automatic_research_by_ai
-/.codex/conductor/
+/.codex/agents/conductor/
+/.codex/agents/superpowers/
 .venv
 
 # Large intermediate files
