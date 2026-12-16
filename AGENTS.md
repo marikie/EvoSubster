@@ -4,7 +4,25 @@
 
 EvoSubster compares an outgroup and two ingroup genomes to measure substitution patterns. Bash entry points are `src/sbst_fromDwl.sh` (downloads/tree selection) and `src/sbst.sh` (existing FASTA files). Helpers live in `src/select/`, `src/align/`, `src/count/`, `src/metrics/`, and `src/lib/`; analysis and reporting live in `src/statistics/`, `src/visualize/`, and `src/report/`.
 
-Use `test/` for tests, `test/fixtures/` for fixtures, `config/` for YAML defaults, and `drivers/` and `.codex/scripts/` for run wrappers. Documentation assets are in `doc/figures/`, example outputs in `doc/eg_results/`, and design notes in `.codex/research/`. Store future Codex plans and designs under `.codex/research/`, except for Superpowers documents governed by the Codex Superpowers Outputs rule below.
+Use `test/` for tests, `test/fixtures/` for fixtures, `config/` for YAML defaults, and `drivers/` and `.codex/scripts/` for run wrappers. Documentation assets are in `doc/figures/`, and example outputs in `doc/eg_results/`.
+
+## Codex Artifact Locations
+
+Use the following paths relative to the repository root. Keep generated
+development and research artifacts local.
+
+| Artifact | Directory |
+| --- | --- |
+| Implementation plans and designs | `.codex/development/designs/` |
+| Code walkthroughs and development notes | `.codex/development/notes/` |
+| Code review reports | `.codex/development/reviews/` |
+| Conductor outputs | `.codex/development/conductor/` |
+| Superpowers outputs | `.codex/development/superpowers/` |
+| Research investigations | `.codex/research/investigation/` |
+| Literature searches and collections | `.codex/research/corpus/` |
+| Manuscripts and theses | `.codex/research/manuscripts/` |
+| Conference materials | `.codex/research/conference/<conference-and-year>/` |
+| Automated research projects | `.codex/research/automatic_research_by_ai/` |
 
 ## Build, Test, and Development Commands
 
@@ -26,7 +44,7 @@ rtk proxy bash test/test_train_cache.sh
 
 ## Coding Style
 
-Before writing, editing, or reviewing code, read and follow the [Coding Style Guide](.codex/agents/coding-style.md).
+Before writing, editing, or reviewing code, read and follow the [Coding Style Guide](.codex/rules/coding-style.md).
 
 ## Testing Guidelines
 
@@ -76,14 +94,14 @@ results; those remain governed by the Codex Automatic Checks instructions below.
 ## Codex Code Review Reports
 
 When the user requests a Codex code review, finish the review by saving a
-Markdown report under `.codex/agents/reviews/`, relative to the repository
+Markdown report under `.codex/development/reviews/`, relative to the repository
 root. Create the directory if needed and use a distinct filename to preserve
 existing reports. Return the findings and saved report path in the chat.
 
 ## Codex Conductor Outputs
 
 For this repository, override the conductor skill's default output location
-with `.codex/agents/conductor/`, relative to the repository root. Store all
+with `.codex/development/conductor/`, relative to the repository root. Store all
 conductor outputs there, including context packets, task cards, handoffs, and
 decisions.
 Pass this project-specific output path explicitly to delegated workers and
@@ -92,7 +110,7 @@ helper scripts when using the conductor skill.
 ## Codex Superpowers Outputs
 
 For this repository, store project-generated persistent Superpowers documents
-under `.codex/agents/superpowers/`, relative to the repository root. Use
+under `.codex/development/superpowers/`, relative to the repository root. Use
 `plans/` for implementation plans and `specs/` for designs. Pass these paths
 explicitly to workers and helper scripts. This project rule overrides skill
 default output paths and plugin instructions to commit these local documents
@@ -104,7 +122,7 @@ scratch files and ephemeral diagnostics.
 
 After the user approves an implementation plan and the session leaves Plan mode,
 delegate its implementation to the project agent `implementer`, defined in
-`.codex/agents/implementer.toml` (GPT-6.1 Sol, medium reasoning effort).
+`.codex/agents/implementer.toml` (GPT-6.2 Sol, medium reasoning effort).
 This approval also authorizes that delegation; do not ask again just to spawn it.
 Keep planning and final review in the parent, without changing the parent's model.
 
@@ -197,7 +215,7 @@ still apply. Restart Codex to load rule changes.
 <claude-mem-context>
 # Memory Context
 
-# [evo-subster] recent context, 2026-12-14 6:12am UTC
+# [evo-subster] recent context, 2026-12-16 6:30am UTC
 
 Legend: 🎯session 🔴bugfix 🟣feature 🔄refactor ✅change 🔵discovery ⚖️decision
 Format: ID TIME TYPE TITLE

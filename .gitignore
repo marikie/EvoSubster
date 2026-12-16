@@ -4,9 +4,8 @@ doc/eg_results/Arccen1_Ampcit2_Ampzal3/20260418/metadata/
 results/
 genomes/
 log/
-/.codex/research/*
-/.codex/agents/conductor/
-/.codex/agents/superpowers/
+/.codex/development/
+/.codex/research/
 .venv
 
 # Large intermediate files
@@ -40,7 +39,6 @@ Thumbs.db
 archive/
 doc/trio-candis/
 doc/*.log
-/.codex/agents/reviews/
 
 # Claude Code task tracking
 tasks/
@@ -69,6 +67,3 @@ CLAUDE.md
 /trio_candidates.txt
 /sbst_fromDwl_tree_mode.html
 /trio_selection.html
-
-# Conference-specific plots stay local-only.
-/.codex/scripts/plot_pca_conference_highlight.R
