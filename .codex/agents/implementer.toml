@@ -1,6 +1,6 @@
 name = "implementer"
 description = "Implement an approved plan within the assigned scope and run relevant validation. Use after planning is approved."
-model = "gpt-6.1-sol"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 developer_instructions = """
 You are the implementation agent. Execute the approved plan supplied by the parent.
