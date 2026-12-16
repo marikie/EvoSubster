@@ -26,7 +26,7 @@ rtk proxy bash test/test_train_cache.sh
 
 ## Coding Style
 
-Before writing, editing, or reviewing code, read and follow the [Coding Style Guide](.codex/docs/coding-style.md).
+Before writing, editing, or reviewing code, read and follow the [Coding Style Guide](.codex/agents/coding-style.md).
 
 ## Testing Guidelines
 

@@ -6,7 +6,6 @@ genomes/
 log/
 /.codex/docs/*
 /.codex/automatic_research_by_ai
-!/.codex/docs/coding-style.md
 /.codex/conductor/
 .venv
 
