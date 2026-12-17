@@ -100,10 +100,7 @@ main <- function(argv = commandArgs(trailingOnly = TRUE), script_path = NULL) {
   pruned <- prune_to_best_assembly(
     tree,
     opts$out_dir,
-    opts$min_rel_contig_n50,
-    opts$stage0_top_k,
-    opts$assembly_qc,
-    opts$allow_qc_override
+    opts$min_rel_contig_n50
   )
   write_tsv(pruned$leaves, file.path(opts$out_dir, "selected_assemblies.tsv"))
   tree <- pruned$tree

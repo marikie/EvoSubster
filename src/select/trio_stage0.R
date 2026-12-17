@@ -45,15 +45,10 @@ make_short_names <- function(species) {
 
 # --- Stage 0: prune the tree to one best assembly per species ----------------
 
-# Fetch every current assembly of each species on the tree (not just the leaf accession),
-# hard-filter unsuitable candidates, build a metadata baseline, attach QC for audit and an
-# optional explicit strict override, and prune the tree to species that keep an assembly.
-# The tree is topology only; leaves$accession becomes the chosen accession, which may differ
-# from the leaf label's accession (intentional -- a better off-tree assembly, or recovery of
-# a species whose leaf accession is dead).  Duplicate-species leaves collapse to one tip.
-prune_to_best_assembly <- function(tree, out_dir, min_rel_contig_n50 = 0,
-                                   stage0_top_k = 3L, assembly_qc = NULL,
-                                   allow_qc_override = FALSE) {
+# Fetch all current assemblies for each tree taxon, screen and rank them, and
+# keep one tip per species with an eligible assembly. The chosen accession
+# may come from outside the tree.
+prune_to_best_assembly <- function(tree, out_dir, min_rel_contig_n50 = 0) {
   tip_species <- species_from_label(tree$tip.label)
   invalid_labels <- is.na(tip_species) | !nzchar(tip_species)
   if (any(invalid_labels)) {
@@ -77,27 +72,9 @@ prune_to_best_assembly <- function(tree, out_dir, min_rel_contig_n50 = 0,
                    "--out", shQuote(meta_file)))
 
   meta <- read_tsv(meta_file)
-  external_qc <- NULL
-  if (!is.null(assembly_qc)) {
-    if (!file.exists(assembly_qc)) {
-      stop("External assembly QC file does not exist: ", assembly_qc, call. = FALSE)
-    }
-    external_qc <- read_tsv(assembly_qc)
-  }
-  ranked <- rank_assembly_candidates(
-    meta,
-    min_rel_contig_n50 = min_rel_contig_n50,
-    shortlist_k = stage0_top_k,
-    external_qc = external_qc,
-    allow_qc_override = allow_qc_override
-  )
+  ranked <- rank_assembly_candidates(meta, min_rel_contig_n50)
   best <- ranked$best
   write_tsv(ranked$audit, file.path(out_dir, "assembly_candidates_audit.tsv"))
-  write_tsv(ranked$shortlist, file.path(out_dir, "assembly_shortlist.tsv"))
-  review_file <- file.path(out_dir, "assembly_review.tsv")
-  write_tsv(ranked$review, review_file)
-  review_species <- length(unique(ranked$review$species))
-  log_stage("  ", review_species, "species require assembly review ->", review_file)
 
   # Keep one tip per species (first in tree order); duplicate-species tips are dropped.
   leaves <- tibble::tibble(
@@ -144,8 +121,8 @@ prune_to_best_assembly <- function(tree, out_dir, min_rel_contig_n50 = 0,
 
   gate_note <- if (min_rel_contig_n50 > 0)
     sprintf("(relative contig-N50 gate >= %.4g)", min_rel_contig_n50) else ""
-  log_stage("  ", nrow(meta), "assembly records ->", nrow(ranked$shortlist),
-            "shortlisted ->", nrow(leaves), "species kept", gate_note)
+  log_stage("  ", nrow(meta), "assembly records ->",
+            nrow(leaves), "species kept", gate_note)
 
   pruned <- drop.tip(tree, setdiff(seq_along(tree$tip.label), leaves$.tip_index))
   leaves <- leaves[match(pruned$tip.label, leaves$tip), ]

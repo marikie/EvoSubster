@@ -18,9 +18,6 @@ stopifnot(
   entry(info, "max_outgroup_tries")$value == "5",
   entry(info, "ingroup_pairing")$value == "matching",
   entry(info, "min_rel_contig_n50")$value == "0 (off)",
-  entry(info, "stage0_top_k")$value == "3",
-  entry(info, "assembly_qc")$value == "none",
-  entry(info, "allow_qc_override")$value == "off",
   entry(info, "dry_run")$value == "off",
   entry(info, "keep_unused_species_data")$value == "off",
   entry(info, "date")$value == format(Sys.Date(), "%Y%m%d"),
@@ -31,7 +28,7 @@ stopifnot(
 args <- c("--tree", "tree with 'quote' $(printf BAD).nwk",
           "--ingroup-idt-threshold", "80", "--idt-threshold", "85.5",
           "--min-idt-gap-between-out-in", "1", "--threads", "8",
-          "--date", "20260102", "--allow-qc-override", "--keep-unused-species-data",
+          "--date", "20260102", "--keep-unused-species-data",
           "--out-dir", "output with spaces")
 info <- record_selection_execution(parse_args(args), args, "path with spaces/trio_selection.R")
 stopifnot(
@@ -41,7 +38,6 @@ stopifnot(
   entry(info, "outgroup_idt_threshold")$source == "from --idt-threshold",
   entry(info, "idt_threshold")$source == "specified",
   entry(info, "threads")$source == "specified",
-  entry(info, "allow_qc_override")$value == "on",
   entry(info, "keep_unused_species_data")$value == "on",
   entry(info, "date")$value == "20260102",
   entry(info, "train_cache_dir")$value == "output with spaces/train_cache"
@@ -91,7 +87,8 @@ for (phrase in c("Command:", "Rscript", "--min-idt-gap-between-out-in", "Effecti
   stopifnot(grepl(phrase, contents, fixed = TRUE))
 }
 stopifnot(!grepl("idt-threshold:", contents, fixed = TRUE),
-          !grepl("Common identity threshold", contents, fixed = TRUE))
+          !grepl("Common identity threshold", contents, fixed = TRUE),
+          !grepl("Stage 0 top-k|QC override|Assembly QC", contents))
 short_pdf <- file.path(work, "short.pdf")
 file.copy(files[["pdf"]], short_pdf)
 
@@ -125,7 +122,7 @@ stopifnot(long_geometry$height > short_geometry$height)
 for (geometry in list(short_geometry, long_geometry)) {
   y <- function(word, edge) geometry$bounds[geometry$text == word, edge]
   stopifnot(min(y("Stage", 4)) < min(y("Command:", 2)),
-            max(y("Assembly", 4)) < min(y("Outgroup", 2)),
+            max(y("cache:", 4)) < min(y("Outgroup", 2)),
             max(y("Sequence", 4)) < min(y("A_a", 2)))
 }
 files <- write_selected_trio_tree(tree, leaves, selected, work)

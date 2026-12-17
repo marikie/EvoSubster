@@ -9,9 +9,6 @@ defaults <- list(
   max_outgroup_tries = 5,
   ingroup_pairing = "matching",
   min_rel_contig_n50 = 0,
-  stage0_top_k = 3L,
-  assembly_qc = NULL,
-  allow_qc_override = FALSE,
   genome_dir = "./genomes",
   out_dir = "./results/trio_selection",
   train_cache_dir = NULL,
@@ -50,15 +47,6 @@ usage <- function() {
     "                          meaningless across taxa (a perfect ~12 Mb yeast reference has a",
     "                          0.92 Mb contig N50). Default 0 = off (keep every species);",
     "                          e.g. 0.005 = 0.5%.",
-    "  --stage0-top-k N        Keep N candidates per species in the metadata shortlist for QC audit and optional explicit strict override (default: 3).",
-    "                          The eligible NCBI reference",
-    "                          genome, when present, is always anchored in this shortlist.",
-    "  --assembly-qc FILE      Optional TSV with accession plus comparable external QC:",
-    "                          BUSCO genome-mode fields (qc_busco_*) and optional Merqury",
-    "                          fields. NCBI annotation BUSCO is recorded but is not treated",
-    "                          as assembly-level BUSCO genome-mode evidence.",
-    "  --allow-qc-override    Explicitly allow a strict BUSCO-based override of the metadata",
-    "                          baseline. Off by default; external QC is otherwise audit-only.",
     "  --genome-dir DIR        Genome storage (default: ./genomes).",
     "  --out-dir DIR           Output directory (default: ./results/trio_selection).",
     "  --train-cache-dir DIR   Directory for cached last-train files (default: <out-dir>/train_cache).",
@@ -94,9 +82,6 @@ parse_args <- function(argv) {
       "--max-outgroup-tries" = { opts$max_outgroup_tries <- take(); i <- i + 2 },
       "--ingroup-pairing"    = { opts$ingroup_pairing <- take(); i <- i + 2 },
       "--min-rel-contig-n50" = { opts$min_rel_contig_n50 <- as.numeric(take()); i <- i + 2 },
-      "--stage0-top-k"       = { opts$stage0_top_k <- as.integer(take()); i <- i + 2 },
-      "--assembly-qc"        = { opts$assembly_qc <- take(); i <- i + 2 },
-      "--allow-qc-override"  = { opts$allow_qc_override <- TRUE; i <- i + 1 },
       "--genome-dir"         = { opts$genome_dir <- take(); i <- i + 2 },
       "--out-dir"            = { opts$out_dir <- take(); i <- i + 2 },
       "--train-cache-dir"    = { opts$train_cache_dir <- take(); i <- i + 2 },
@@ -121,10 +106,6 @@ parse_args <- function(argv) {
       opts$min_rel_contig_n50 > 1) {
     stop("--min-rel-contig-n50 must be a fraction in [0, 1] (got: ", opts$min_rel_contig_n50,
          "); it is contig_n50 / total_ungapped_length, e.g. 0.005 for 0.5%.", call. = FALSE)
-  }
-  if (is.na(opts$stage0_top_k) || opts$stage0_top_k < 1) {
-    stop("--stage0-top-k must be a positive integer (got: ", opts$stage0_top_k, ")",
-         call. = FALSE)
   }
   opts <- normalize_identity_options(opts)
   attr(opts, "specified_options") <- unique(specified)

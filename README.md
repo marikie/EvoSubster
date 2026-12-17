@@ -64,7 +64,7 @@ During execution the wrapper:
 ### Select trios from a Newick tree
 
 ```bash
-./src/sbst_fromDwl.sh --tree <FILE.nwk> [DATE] [--genome-dir PATH] [--out-dir PATH] [--train-cache-dir PATH] [--keep-unused-species-data] [--stage0-top-k N] [--assembly-qc FILE] [--allow-qc-override]
+./src/sbst_fromDwl.sh --tree <FILE.nwk> [DATE] [--genome-dir PATH] [--out-dir PATH] [--train-cache-dir PATH] [--keep-unused-species-data]
 ```
 
 Tree mode selects assemblies and candidate outgroups, downloads genomes and
@@ -152,9 +152,7 @@ never overwritten.
 ```bash
 ./src/sbst_fromDwl.sh \
   --tree path/to/accession-free-tree.nwk \
-  20260801 \
-  --stage0-top-k 3 \
-  --assembly-qc path/to/external_qc.tsv
+  20260801
 ```
 
 Stage 0 queries each complete leaf taxon with exact NCBI taxon matching, so a
@@ -165,70 +163,23 @@ It then uses a two-phase selection:
 
 1. Exclude non-current, NCBI-atypical, ANI-Failed, unsupported hybrid/alternate
    haplotype/unresolved-diploid, and optional relative-contig-N50 gate failures.
-2. Build a per-species shortlist and choose a metadata baseline. The exact
-   eukaryote baseline order is: annotated NCBI Reference; unannotated NCBI
-   Reference; annotated RefSeq; other annotated; existing metadata fallback.
+2. Rank eligible assemblies by NCBI metadata. For eukaryotes, the order is
+   annotated NCBI Reference, unannotated NCBI Reference, annotated RefSeq,
+   other annotated assemblies, then the metadata fallback. For the other
+   profiles, the first phase retains up to three candidates per species,
+   prioritizing eligible NCBI References. The prokaryote profile then ranks
+   them by ANI status, CheckM completeness, CheckM contamination, and
+   assembly metrics.
 
-Prokaryote candidates are ranked by ANI status, CheckM completeness,
-CheckM contamination, optional Merqury evidence, assembly level, contig count,
-and contig N50. This prokaryote ranking is unchanged. For eukaryotes, comparable
-external BUSCO `genome`-mode and optional Merqury results are attached for audit
-and review but do not change the metadata baseline by default. NCBI annotation
-BUSCO values are retained for audit but are not treated as assembly-level BUSCO
-genome-mode measurements.
-
-Pass `--allow-qc-override` only when an automatic replacement is intended. An
-override requires complete BUSCO components for both distinct assemblies from
-the same genome mode, lineage, and BUSCO version. The alternative must have
-higher Single-copy BUSCO and no worse Duplicated, Fragmented, or Missing BUSCO.
-Annotation is not required for the alternative. Merqury remains audit-only for
-this decision. A BUSCO override measures gene-content completeness under that
-BUSCO run; it does not establish base-level consensus accuracy or Merqury QV.
-
-The optional external QC TSV is keyed by an exact versioned GCA/GCF
-`accession`. Unmatched accessions produce a diagnostic; when an explicit
-override is requested with no input rows or no row matching the fetched
-metadata, Stage 0 stops. Every row must contain BUSCO or Merqury evidence. The
-TSV may contain these columns:
-
-```text
-accession
-qc_busco_mode              # required as "genome" when any BUSCO field is set
-qc_busco_lineage
-qc_busco_version
-qc_busco_complete
-qc_busco_single
-qc_busco_duplicated
-qc_busco_fragmented
-qc_busco_missing
-qc_busco_internal_stop
-merqury_qv
-merqury_completeness
-```
-
-Merqury-only rows may leave `qc_busco_mode` empty. All BUSCO percentage
-components must be in `[0, 100]`. Complete must equal
-Single-copy plus Duplicated within 0.2 percentage points, and Complete plus
-Fragmented plus Missing must equal 100 within 0.2 percentage points. If
-Single-copy is omitted but Complete and Duplicated are present, it is derived as
-their difference. All comparable BUSCO candidates for one species must use the
-same lineage and version. Incomplete legacy rows remain auditable but cannot
-trigger an override.
-
-NCBI `paired_accession` metadata is used to treat paired GCA/GCF accessions as
-one assembly. A paired record cannot create a review or override merely by
-appearing under the other accession namespace.
+NCBI annotation BUSCO values and paired GCA/GCF accessions are recorded in
+the candidate audit.
 
 Stage 0 writes the following audit files under
 `<out-dir>/trio_selection/`:
 
 - `assembly_metadata.tsv`: raw NCBI candidate metadata.
-- `assembly_candidates_audit.tsv`: every candidate plus exclusion reason,
-  profile, baseline and final ranks, baseline/QC preferences, review reasons,
-  override blocker codes, and selection basis.
-- `assembly_shortlist.tsv`: up to `--stage0-top-k` candidates per species.
-- `assembly_review.tsv`: every candidate for species requiring QC review; this
-  file always contains headers, including when no species requires review.
+- `assembly_candidates_audit.tsv`: every candidate with its exclusion reason,
+  selection profile, final rank where applicable, and selection basis.
 - `selected_assemblies.tsv`: the one assembly passed to Stage 1 for each species.
 
 Tree outputs are written in the same directory:
@@ -259,8 +210,7 @@ Tree outputs are written in the same directory:
   it as specified. The run date and automatic train-cache path show their actual
   resolved values. Selection conditions use strict `>` and give the gap in
   percentage points; the genus exemption is stated explicitly. False flags show
-  `off`, and absent external QC shows `none`. This describes the R CLI settings;
-  environment-only LAST settings are not included.
+  `off`. The listed values come from the R CLI.
   Long commands and paths wrap to the page width, and the page height/top margin
   grow to fit the settings without reducing the tree area. Direct calls to the
   plotting helper without execution metadata display `not recorded`.

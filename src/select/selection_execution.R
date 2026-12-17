@@ -10,15 +10,17 @@ record_selection_execution <- function(opts, argv, script_path) {
   specified <- attr(opts, "specified_options")
   keys <- c("idt_threshold", "ingroup_idt_threshold", "outgroup_idt_threshold",
             "min_idt_gap_between_out_in", "ingroup_pairing", "max_outgroup_tries",
-            "min_rel_contig_n50", "stage0_top_k", "allow_qc_override",
+            "min_rel_contig_n50",
             "threads", "date", "dry_run", "keep_unused_species_data",
-            "tree", "genome_dir", "out_dir", "train_cache_dir", "assembly_qc")
+            "tree", "genome_dir", "out_dir", "train_cache_dir")
   labels <- c("Common identity threshold (fallback)", "Ingroup identity", "Outgroup-ingroup identity",
               "Identity gap", "Pairing", "Max outgroup tries", "Relative contig N50 minimum",
-              "Stage 0 top-k", "QC override", "Threads", "Date", "Dry run",
+              "Threads", "Date", "Dry run",
               "Keep unused species data", "Tree", "Genome directory", "Output directory",
-              "Train cache", "Assembly QC")
-  sections <- c(rep("Effective selection settings", 9), rep("Runtime", 4), rep("Paths", 5))
+              "Train cache")
+  sections <- c(
+    rep("Effective selection settings", 7), rep("Runtime", 4), rep("Paths", 4)
+  )
   settings <- data.frame(key = keys, section = sections, label = labels,
                          value = "", source = "", stringsAsFactors = FALSE)
   for (i in seq_along(keys)) {
