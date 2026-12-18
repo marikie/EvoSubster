@@ -141,142 +141,21 @@ can discover it.
 
 ## Codex Automatic Checks
 
-Project hooks are in `.codex/hooks.json`; after restarting Codex, review and trust
-them with `/hooks`. Until trusted, Codex skips these hooks. Their helper is
-`.codex/scripts/codex_checks.py`, using Python's standard library and Linux `flock`.
+Read and follow the [automatic check procedures](.codex/rules/automatic-checks.md)
+when validating changes. Review and trust project hooks with `/hooks`.
+After patch edits (including Edit/Write aliases):
 
-After `apply_patch` (including its Edit/Write aliases):
-
-- Existing changed `.sh` files receive `bash -n` checks.
-- Python changes under `src/count/`, `src/statistics/`, or `src/metrics/` run
-  `test_single_sbst_2TSVs`, `test_single_sbst_2TSVs_errprob`, and `test_subRatio`
-  from `test/`. Failures return test output and log paths to Codex. Fix these
-  failures before claiming completion. The checks do not undo the edit.
-- Changes under `config/`, `src/align/`, `src/count/`, `src/visualize/`, or shell
-  scripts anywhere under `src/` queue a full pipeline run with a 600-second limit,
-  using GCA_907165135.1, GCA_004367875.1, and GCA_004367855.1. Deleted paths also
-  trigger applicable test suites; moved paths check both source and destination.
-
-Codex must explicitly pass `--lastdb-options '-uRY4'` for every full pipeline
-validation, whether started manually or by the automatic checks. The automatic
-worker includes this option in its command. This overrides only the `-u` seed;
-the default thread option (`-P8`) and soft masking (`-c`) remain enabled.
-Normal analysis runs retain their existing default alignment seed (`RY128`).
-
-Full pipeline regression checks use the frozen `20261031101732` baseline in
-`test/fixtures/pipeline_counts/20261031101732/`, with its tracked manifest and
-independent ignored inputs under `test_genomes/regression-20261031/`.
-Activate `.venv` explicitly before starting checks. The worker verifies all four
-input SHA256 hashes and FASTA record order, then runs `sbst.sh` directly with the
-outgroup GFF, explicit `NO_GFF_FILE` ingroup sentinels, exact versioned accessions,
-eight threads, and RY4. Missing or modified input must fail before execution;
-never download replacement inputs, sort FASTA records, or auto-update expected
-TSVs. The old 20260420 expectations and existing `test_genomes/` data stay intact.
-See the active baseline's README and manifest for provenance and restoration.
-
-Pipeline runs use separate results, database, and training-cache directories under
-`tmp/codex-checks/pipeline-*/`. Existing `test_genomes/` data is never removed.
-Only one pipeline worker runs per repository. Edits during a run request one
-subsequent run of the latest files; continued edits can request further runs.
-Logs and per-run `result.json` files are retained for inspection and are untracked.
-
-Before declaring a relevant change validated, inspect the background result with:
-
-```bash
-rtk proxy python3 .codex/scripts/codex_checks.py --status
-```
-
-`queued` or `running` means validation is pending, not successful. Read the `log`
-path on failure (exit 124 means timeout). If a worker was externally killed, a
-later request can restart it; stale `running` status alone is not success.
-To explicitly retry or validate edits made through shell commands or other tools:
-
-```bash
-rtk proxy python3 .codex/scripts/codex_checks.py --queue-pipeline
-```
-
-The edit hook observes patch tools, not arbitrary writes by shell commands or
-MCP tools. For those edits, run the applicable syntax/unit checks explicitly too.
-Pipeline dependencies and the frozen local input snapshot must be available to
-the worker. Input verification, alignment, and counting regression use the frozen
-local inputs without genome downloads or network access; missing or modified
-inputs are recorded as failed checks without download fallback. Full figure
-generation currently requires Google Fonts network access: `sbmut.R` and
-`logRatioPlot.R` call `font_add_google`. The entire full pipeline is therefore
-not guaranteed to run offline; inspect plotting logs as well as counting results.
-
-`.codex/rules/safety.rules` forbids the six destructive command prefixes migrated
-from Claude, including direct, `rtk`, and `rtk proxy` invocations. These are exact
-prefix rules, not a general shell security filter: reordered flags, scripts, and
-other wrappers are not comprehensively inspected. Existing sandbox restrictions
-still apply. Restart Codex to load rule changes.
-
-
-<claude-mem-context>
-# Memory Context
-
-# [evo-subster] recent context, 2026-12-16 6:30am UTC
-
-Legend: 🎯session 🔴bugfix 🟣feature 🔄refactor ✅change 🔵discovery ⚖️decision
-Format: ID TIME TYPE TITLE
-Fetch details: get_observations([IDs]) | Search: mem-search skill
-
-Stats: 50 obs (20,276t read) | 804,113t work | 97% savings
-
-### Jul 22, 2026
-747 10:47p ✅ Stop-gate ALLOW: previous turn was status-only (code-review result)
-748 10:48p 🔵 Stop-gate code review: train cache direction check and name-keying verified correct in sbst.sh
-754 " 🔵 species_from_label edge case: bare accession label returns empty string, caught by nzchar guard
-755 " 🔵 Stop-gate code review: sbst_fromDwl.sh single-trio path does NOT forward --train-cache-dir when TRAIN_CACHE_DIR_OVERRIDE is empty
-757 10:51p 🔴 evo-subster: --train-cache-dir now wired to trio_selection.R selector in tree mode
-756 " 🔵 All R and Python tests pass after accession-keyed train cache changes
-758 10:52p 🔴 evo-subster: --train-cache-dir wired to trio_selection.R selector in tree mode
-759 " 🔴 evo-subster: --train-cache-dir wired to trio_selection.R selector in tree mode
-760 10:54p 🔴 evo-subster: --train-cache-dir now wired to trio_selection.R selector (cache writer)
-761 10:55p ✅ Stop-gate ALLOW: stop-gate review issued for status-only completion message
-762 10:56p 🟣 evo-subster: --train-cache-dir wired through full pipeline stack
-766 10:58p 🔴 evo-subster: --train-cache-dir relative path normalization in sbst_fromDwl.sh
-767 " 🔴 evo-subster: TRAIN_CACHE_DIR_OVERRIDE normalized to absolute path in sbst_fromDwl.sh
-### Jul 23, 2026
-771 2:14a ✅ Stop-gate ALLOW: status-only push summary turn
-### Aug 23, 2026
-777 9:40a 🔵 pca_2d.R: input directory structure and file discovery logic confirmed
-779 9:45a 🔵 pca_2d.R: input directory structure and file discovery logic confirmed
-781 9:46a 🔵 pca_2d.R: actual eupercaria run directory structure and TSV file layout confirmed
-782 9:48a ⚖️ pca_2d.R TSV discovery strategy: known structure + legacy fallback (no recursive search)
-786 9:50a 🟣 pca_2d.R: TDD red step — test added for substitution_tsv_search_locations() diagnostic function
-787 " 🟣 pca_2d.R: discover_dataset_dirs() and substitution_tsv_search_locations() added via TDD
-790 9:52a 🟣 pca_2d.R: all 16 tests pass and real-data verification confirms 58 TSVs across 29 datasets
-793 9:53a 🔵 pca_2d.R changes are on feature/newick-input branch, uncommitted
-794 " 🔵 evo-subster full test suite green after pca_2d.R refactoring
-797 10:00a 🔵 pca_2d.R: input directory structure inquiry re-opened
-799 10:02a 🔵 evo-subster results directory structure and TSV aggregation for pca_2d.R confirmed
-800 10:04a ⚖️ link_trios.sh: design decisions for multi-lineage trio directory aggregator
-802 10:13a 🟣 link_trios.sh: new script planned to symlink trio dirs into results/all/
-803 " ⚖️ link_trios.sh: trio detection and symlink style design decisions
-806 10:18a ⚖️ link_trio_dirs.sh: CLI設計・衝突ポリシー・フィルタリング方針を決定
-808 10:20a 🟣 evo-subster: link_trio_dirs.sh 実装・全テスト通過
-809 10:23a 🔵 evo-subster: link_trio_dirs.sh実装後の全テストスイート通過確認
-812 10:42a 🔵 link_trio_dirs.sh: -h usage output and script structure confirmed
-813 11:45a 🔵 pca_2d.R: Apicomplexa と Arthropoda の色が近似で視認困難
-815 " 🔵 pca_2d.R: palette は scales::hue_pal() で生成されており隣接色が類似しやすい
-816 11:47a 🔵 pca_2d.R: Apicomplexa と Arthropoda に割り当てられた実際の色を確認
-### Sep 10, 2026
-818 12:53a 🔵 Acasch1_Elemac2_Notros3 ディレクトリの出所確認
-820 12:54a 🔵 Acasch1_Elemac2_Notros3/ は sbst_fromDwl.sh が生成したパイプライン実行結果
-821 12:57a 🔵 リポジトリルートの Acasch1_Elemac2_Notros3/ は results/eupercaria/ 配下とは別の実ディレクトリ
-827 1:23a ✅ evo-subster README.md: "Generating Reports" section added
-842 1:39a ✅ Stop-gate ALLOW: evo-subster 5-commit push to feature/newick-input
-846 1:40a 🟣 link_trio_dirs.sh: aggregate trios from multiple lineage roots via collision-safe relative symlinks
-847 " 🟣 pca_2d.R: fixed phylum color palette and TSV search diagnostic logging
-848 " 🟣 New test coverage for collect_run_summary.py and report CLI scripts
-849 1:42a 🔵 Stop-gate test execution failed due to sandbox read-only /tmp, not code defects
-857 1:45a ✅ Stop-gate ALLOW: git untrack files and update .gitignore
-859 1:47a 🔵 Stop-gate verification: untracked files confirmed clean in evo-subster
-892 2:45a ✅ Stop-gate review of trio_selection.R tree output implementation — ALLOW
-893 2:46a 🔵 Stop-gate review confirmed tree output code; R tests blocked by read-only tmpdir in review environment
-899 3:01a 🟣 trio_selection.R: stale Stage 1 tree cleanup on zero-trio rerun
-900 3:02a 🔵 Stop-gate review confirmed trio_selection.R tree output implementation
-
-Access 804k tokens of past work via get_observations([IDs]) or mem-search skill.
-</claude-mem-context>
+- Changed existing `.sh` files require `bash -n`.
+- Python changes under `src/count/`, `src/statistics/`, or `src/metrics/` require
+  `test_single_sbst_2TSVs`, `test_single_sbst_2TSVs_errprob`, and `test_subRatio`.
+- Changes under `config/`, `src/align/`, `src/count/`, `src/visualize/`, and shell
+  scripts under `src/` require a full pipeline check (600-second limit). Apply
+  relevant checks to deletions and both paths of moves. For non-patch edits, run
+  the applicable checks explicitly.
+- Activate `.venv` before pipeline checks. Always pass `--lastdb-options '-uRY4'`
+  and use the frozen `20261031101732` baseline. Missing or altered inputs must
+  fail before execution. Never download replacements, reorder FASTAs, change
+  expected TSVs, or delete existing genome data.
+- Confirm success via `rtk proxy python3 .codex/scripts/codex_checks.py --status`
+  before claiming validation. Resolve failures and wait out queued/running checks.
+- Follow the destructive command restrictions in `.codex/rules/safety.rules`.
