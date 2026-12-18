@@ -22,6 +22,8 @@ command-line tools before running the pipeline:
 - [unzip](https://linux.die.net/man/1/unzip) for extracting downloaded archives
 - [python3](https://www.python.org/) (3.9 or later) with the standard library
 - [R](https://www.r-project.org/) (≥4.0) with packages: `stringr`, `RColorBrewer`, `showtext`, `jsonlite`, `curl`, `dplyr`, `ggplot2`, `rlang`, `sysfonts`
+- For Newick tree selection only: the R package `ape` and an R build
+  with cairo support (`capabilities("cairo")` must return `TRUE`).
 
 Make sure the executables are discoverable in your `PATH`. A local LAST install
 is sufficient; the core pipeline does not require a cluster scheduler or a fixed
@@ -55,8 +57,8 @@ download the genomes again.
 
 ### Select trios from a Newick tree
 
-Use complete NCBI taxon names as leaf labels. Replace spaces with underscores (e.g. `Chaunax_sp._Z400`). Tree mode also
-requires the R package `ape` and an R build with cairo support.
+Use complete NCBI taxon names as leaf labels. Replace spaces with underscores
+(e.g. `Chaunax_sp._Z400`).
 
 ```bash
 ./src/sbst_fromDwl.sh --tree tree.nwk 20260418 --out-dir results/fish
