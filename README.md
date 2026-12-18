@@ -61,7 +61,8 @@ Use complete NCBI taxon names as leaf labels. Replace spaces with underscores
 (e.g. `Chaunax_sp._Z400`).
 
 ```bash
-./src/sbst_fromDwl.sh --tree tree.nwk 20260418 --out-dir results/fish
+./src/sbst_fromDwl.sh --tree tree.nwk 20260418 \
+  --out-dir results/cichlid_example
 ```
 
 EvoSubster selects assemblies from NCBI metadata, downloads genomes as needed,
@@ -69,14 +70,16 @@ and runs each selected trio. By default, all three pairwise identities must
 exceed 80%. The ingroups must also be more similar to each other than either
 is to the outgroup, unless they share a genus distinct from the outgroup’s.
 
-Inspect `results/fish/trio_selection/selected_trios.tsv` for the decisions.
+Review the selection decisions in
+`results/cichlid_example/trio_selection/selected_trios.tsv`.
 The [selection guide](doc/selection.md) covers legacy tree conversion,
 assembly ranking, identity thresholds, and cleanup of unused downloads.
 
 ### Run previously selected trios
 
 ```bash
-./src/sbst_fromDwl.sh --trios results/fish/trio_selection/selected_trios.tsv
+./src/sbst_fromDwl.sh \
+  --trios results/cichlid_example/trio_selection/selected_trios.tsv
 ```
 
 This skips selection and reads `selection_run.json` beside the TSV. Without
@@ -87,12 +90,13 @@ saved settings, append a run date. A custom TSV needs three columns named
 ### Use FASTA files of your choice
 
 ```bash
-./src/sbst.sh 20260418 A.fa B.fa C.fa NO_GFF_FILE
+./src/sbst.sh 20260418 A.fa B.fa C.fa A.gff
 ```
 
-Use the outgroup as `A.fa`. Replace `NO_GFF_FILE` with its GFF path to
-include non-coding spectra. See [FASTA inputs](doc/pipeline.md) for ingroup
-annotations and cache reuse.
+`A.fa` is the outgroup genome. Its annotation file, `A.gff`, lets EvoSubster
+exclude coding regions to generate non-coding spectra. If no annotation is
+available, replace `A.gff` with `NO_GFF_FILE`. See [FASTA inputs](doc/pipeline.md)
+for ingroup annotations and cache reuse.
 
 Both entry points accept `--thread N` (default 8), `--out-dir PATH`
 (default `./results`), and `--idt-only` to stop after identity checks.
