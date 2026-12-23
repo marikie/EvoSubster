@@ -76,6 +76,16 @@ class BuildSummaryManifestTest(unittest.TestCase):
             self.assertEqual(entry['dataset'],'fixture-trio')
             self.assertEqual(entry['identity_source'],'last-train-penultimate')
             self.assertEqual(entry['idt_12'],'90 %')
+            self.assertEqual(entry['filter_status']['idt_threshold_value'], 80)
+            self.assertEqual(
+                entry['filter_status']['ingroup_idt_threshold_value'], 80,
+            )
+            self.assertEqual(
+                entry['filter_status']['outgroup_idt_threshold_value'], 80,
+            )
+            self.assertEqual(
+                entry['filter_status']['min_idt_gap_between_out_in_value'], 0,
+            )
             self.assertEqual(entry['species2']['tsv_file'],str(run/'tables/org2.tsv'))
             self.assertEqual(entry['species1']['coding_region_percentage'],['Coding region percentage: 25.00%'])
             self.assertEqual(report_contract.validate_summary(summary)[1],[])

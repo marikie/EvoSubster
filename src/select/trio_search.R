@@ -143,9 +143,12 @@ is_two_vs_one <- function(g_out, g_in1, g_in2) {
 evaluate_one <- function(row, opts, tmp_in, tmp_out) {
   opts <- normalize_identity_options(opts)
   write_tsv(row, tmp_in)
+  common_args <- if (!is.null(opts$idt_threshold)) {
+    c("--idt-threshold", opts$idt_threshold)
+  }
   run("python3", c(shQuote(TRIO_FILTER),
                    "--trios", shQuote(tmp_in),
-                   "--idt-threshold", opts$idt_threshold,
+                   common_args,
                    "--ingroup-idt-threshold", opts$ingroup_idt_threshold,
                    "--outgroup-idt-threshold", opts$outgroup_idt_threshold,
                    "--min-idt-gap-between-out-in", opts$min_idt_gap_between_out_in,

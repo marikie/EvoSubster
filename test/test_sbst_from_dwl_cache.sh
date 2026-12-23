@@ -283,13 +283,19 @@ opts <- parse_args(commandArgs(TRUE))
 cat(opts$ingroup_idt_threshold, opts$outgroup_idt_threshold,
     opts$min_idt_gap_between_out_in, sep = "\t", file = Sys.getenv("IDENTITY_LOG"))
 EOF
-for style in spaced equals; do
+for style in default spaced equals; do
     if [ "$style" = spaced ]; then
         identity_args=(--idt-threshold 99 --ingroup-idt-threshold 95
                        --outgroup-idt-threshold 84 --min-idt-gap-between-out-in 10)
-    else
+    elif [ "$style" = equals ]; then
         identity_args=(--ingroup-idt-threshold=95 --outgroup-idt-threshold=84
                        --min-idt-gap-between-out-in=10 --idt-threshold=99)
+    else
+        identity_args=()
+    fi
+    expected_identity=$'95\t84\t10'
+    if [ "$style" = default ]; then
+        expected_identity=$'90\t85\t1'
     fi
     PATH="$stub_bin:$PATH" REAL_RSCRIPT="$REAL_RSCRIPT" \
     REAL_SELECTOR="$ROOT_DIR/src/select/trio_selection.R" \
@@ -306,7 +312,8 @@ for style in spaced equals; do
     fi
     check "tree wrapper accepts identity options ($style)" test "$identity_exit" -eq 0
     check "R receives independent identity settings ($style)" \
-        test "$(cat "$tmp_dir/identity-$style.tsv" 2>/dev/null)" = $'95\t84\t10'
+        test "$(cat "$tmp_dir/identity-$style.tsv" 2>/dev/null)" = \
+            "$expected_identity"
 done
 
 for option in --idt-threshold --ingroup-idt-threshold --outgroup-idt-threshold --min-idt-gap-between-out-in; do

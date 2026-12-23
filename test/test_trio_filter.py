@@ -92,6 +92,17 @@ class TestIdentityCondition(unittest.TestCase):
         met, _, _ = script.evaluate_identity_condition(ORDER_BAD)
         self.assertFalse(met)
 
+    def test_default_gap_boundary(self):
+        for out1, out2, met in (
+            ("94", "93", False), ("93", "94", False),
+            ("93.9", "93.9", True),
+        ):
+            with self.subTest(out1=out1, out2=out2):
+                condition, _, _ = script.evaluate_identity_condition(
+                    identities(out1, out2, "95"),
+                )
+                self.assertEqual(condition, met)
+
     def test_missing_identity_is_unknown_not_false(self):
         met, issues, values = script.evaluate_identity_condition(
             identities("90 %", None, "97 %")
@@ -115,7 +126,7 @@ class TestIdentityCondition(unittest.TestCase):
 
 
 class TestFilterStatus(unittest.TestCase):
-    def status(self, slot_map, identity_values, threshold=80.0, **options):
+    def status(self, slot_map, identity_values, threshold=None, **options):
         details, _ = script.evaluate_filter_status(slot_map, identity_values, threshold, **options)
         return details
 
@@ -130,6 +141,7 @@ class TestFilterStatus(unittest.TestCase):
                     details = self.status(
                         slots("Pan", "Homo", "Homo"),
                         identities(*(str(v + delta) for v in values)),
+                        threshold=80,
                         **{key: threshold},
                     )
                     self.assertEqual(details["excluded"], excluded)
@@ -182,9 +194,36 @@ class TestFilterStatus(unittest.TestCase):
             self.assertTrue(self.status(slots("Pan", "Homo", "Homo"), values, **options)["excluded"])
         self.assertTrue(self.status(slots("Homo", "Homo", "Pan"), ORDER_OK, **options)["excluded"])
 
-    def test_default_zero_gap_rejects_equal_identity_without_exemption(self):
-        details = self.status(slots("Homo", "Homo", "Homo"), identities("95", "90", "95"))
-        self.assertTrue(details["excluded"])
+    def test_default_thresholds_and_boundaries(self):
+        # Both absolute identities and both gaps must pass strictly.
+        for values, excluded in (
+            (("86", "87", "90"), True),
+            (("85", "87", "95"), True),
+            (("87", "85", "95"), True),
+            (("94", "90", "95"), True),
+            (("90", "94", "95"), True),
+            (("85.1", "85.2", "90.1"), False),
+            (("93.9", "93.9", "95"), False),
+        ):
+            with self.subTest(values=values):
+                details = self.status(
+                    slots("Homo", "Homo", "Homo"), identities(*values),
+                )
+                self.assertEqual(details["excluded"], excluded)
+                self.assertIsNone(details["idt_threshold_value"])
+                self.assertEqual(details["ingroup_idt_threshold_value"], 90)
+                self.assertEqual(details["outgroup_idt_threshold_value"], 85)
+                self.assertEqual(
+                    details["min_idt_gap_between_out_in_value"], 1,
+                )
+
+    def test_explicit_zero_gap_accepts_gap_below_one(self):
+        details = self.status(
+            slots("Homo", "Homo", "Homo"),
+            identities("94.5", "94.5", "95"),
+            min_idt_gap_between_out_in=0,
+        )
+        self.assertFalse(details["excluded"])
 
     def test_pattern1_retained_even_when_identity_ordering_fails(self):
         # The rule that distinguishes the thesis method: the target genus
@@ -223,9 +262,13 @@ class TestFilterStatus(unittest.TestCase):
 
     def test_threshold_is_strict(self):
         at_threshold = identities("80 %", "90 %", "97 %")
-        self.assertTrue(self.status(slots("Pan", "Homo", "Homo"), at_threshold)["excluded"])
+        self.assertTrue(self.status(
+            slots("Pan", "Homo", "Homo"), at_threshold, 80,
+        )["excluded"])
         just_above = identities("80.1 %", "90 %", "97 %")
-        self.assertFalse(self.status(slots("Pan", "Homo", "Homo"), just_above)["excluded"])
+        self.assertFalse(self.status(
+            slots("Pan", "Homo", "Homo"), just_above, 80,
+        )["excluded"])
 
     def test_threshold_is_configurable(self):
         values = identities("85 %", "86 %", "97 %")
@@ -281,7 +324,8 @@ class TestBatchCLI(unittest.TestCase):
         self.assertEqual(verdict["genus_3"], "Homo")
 
     def test_threshold_option_changes_verdict(self):
-        rows = [("GCA_1", "GCA_2", "GCA_3", "85", "86", "97", "Pan", "Homo", "Homo")]
+        rows = [("GCA_1", "GCA_2", "GCA_3", "86", "87", "97",
+                 "Pan", "Homo", "Homo")]
         self.assertEqual(self.run_cli(rows)[0]["excluded"], "FALSE")
         strict = self.run_cli(rows, ("--idt-threshold", "90"))
         self.assertEqual(strict[0]["excluded"], "TRUE")
@@ -305,10 +349,25 @@ class TestBatchCLI(unittest.TestCase):
     def test_default_thresholds_are_recorded(self):
         rows = [("GCA_1", "GCA_2", "GCA_3", "90", "91", "97", "Pan", "Homo", "Homo")]
         verdict = self.run_cli(rows)[0]
-        self.assertEqual(float(verdict["ingroup_idt_threshold_value"]), 80)
-        self.assertEqual(float(verdict["outgroup_idt_threshold_value"]), 80)
-        self.assertEqual(float(verdict["min_idt_gap_between_out_in_value"]), 0)
+        self.assertEqual(verdict["idt_threshold_value"], "NA")
+        self.assertEqual(float(verdict["ingroup_idt_threshold_value"]), 90)
+        self.assertEqual(float(verdict["outgroup_idt_threshold_value"]), 85)
+        self.assertEqual(float(verdict["min_idt_gap_between_out_in_value"]), 1)
         self.assertEqual(verdict["idt_gap_exempt"], "TRUE")
+
+    def test_single_threshold_override_retains_other_default(self):
+        rows = [("GCA_1", "GCA_2", "GCA_3", "86", "87", "97",
+                 "Pan", "Homo", "Homo")]
+        verdict = self.run_cli(rows, ("--ingroup-idt-threshold", "95"))[0]
+        self.assertEqual(float(verdict["ingroup_idt_threshold_value"]), 95)
+        self.assertEqual(float(verdict["outgroup_idt_threshold_value"]), 85)
+        verdict = self.run_cli(rows, ("--outgroup-idt-threshold", "84"))[0]
+        self.assertEqual(float(verdict["ingroup_idt_threshold_value"]), 90)
+        self.assertEqual(float(verdict["outgroup_idt_threshold_value"]), 84)
+        verdict = self.run_cli(rows, ("--idt-threshold", "80"))[0]
+        for name in ("idt", "ingroup_idt", "outgroup_idt"):
+            self.assertEqual(float(verdict[f"{name}_threshold_value"]), 80)
+        self.assertEqual(float(verdict["min_idt_gap_between_out_in_value"]), 1)
 
     def test_invalid_thresholds_fail_before_reading_input(self):
         for option in ("--idt-threshold", "--ingroup-idt-threshold", "--outgroup-idt-threshold",

@@ -318,7 +318,10 @@ def process_dataset(dataset_dir: Path, idt_threshold: float) -> Tuple[Optional[D
     dataset_data["identity_source"] = IDENTITY_SOURCE
     issues.extend(identity_issues)
 
-    filter_status, filter_issues = evaluate_filter_status(slot_map, identity_values, idt_threshold)
+    filter_status, filter_issues = evaluate_filter_status(
+        slot_map, identity_values, idt_threshold,
+        min_idt_gap_between_out_in=0.0,
+    )
     dataset_data["filter_status"] = filter_status
     issues.extend(filter_issues)
 

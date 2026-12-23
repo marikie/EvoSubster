@@ -9,11 +9,12 @@ ingroup.  A trio is retained only when both the pairwise sequence identities and
 the genus names are consistent with that topology:
 
   * the ingroup identity and both outgroup-ingroup identities must exceed their
-    respective thresholds (both default 80%);
+    respective thresholds (defaults 90% and 85%);
   * if the genera form the target configuration (the outgroup differs from both
     ingroup species, which share a genus) the trio is always retained;
   * otherwise both idt_23 - idt_12 and idt_23 - idt_13 must strictly exceed
-    min_idt_gap_between_out_in (default 0 percentage points), and the trio is still excluded when
+    min_idt_gap_between_out_in (default 1 percentage point), and the trio is
+    still excluded when
     the genera split two-vs-one, i.e. the outgroup shares a genus with exactly
     one ingroup species -- taxonomy is then asserting a topology that
     contradicts the outgroup assignment.
@@ -52,6 +53,9 @@ from train_identity import IDENTITY_SOURCE
 SLOTS = ("org1", "org2", "org3")
 IDENTITY_KEYS = ("idt_12", "idt_13", "idt_23")
 GENUS_COLUMNS = ("genus_1", "genus_2", "genus_3")
+DEFAULT_INGROUP_IDT_THRESHOLD = 90.0
+DEFAULT_OUTGROUP_IDT_THRESHOLD = 85.0
+DEFAULT_MIN_IDT_GAP = 1.0
 
 FILTER_DETAIL_KEYS = (
     "identity_source",
@@ -174,7 +178,8 @@ def identity_gaps(numeric_values: Dict[str, float]) -> Tuple[Decimal, Decimal]:
 
 
 def evaluate_identity_condition(
-    identity_values: Dict[str, str], min_idt_gap_between_out_in: float = 0.0,
+    identity_values: Dict[str, str],
+    min_idt_gap_between_out_in: float = DEFAULT_MIN_IDT_GAP,
 ) -> Tuple[Optional[bool], List[str], Optional[Dict[str, float]]]:
     issues: List[str] = []
     numeric_values: Dict[str, float] = {}
@@ -204,21 +209,45 @@ def validate_identity_threshold(value: float) -> float:
     return value
 
 
+def resolve_identity_thresholds(
+    idt_threshold: Optional[float],
+    ingroup_idt_threshold: Optional[float],
+    outgroup_idt_threshold: Optional[float],
+) -> Tuple[Optional[float], float, float]:
+    """Resolve common and individual identity thresholds in percent."""
+    if idt_threshold is not None:
+        idt_threshold = validate_identity_threshold(idt_threshold)
+    if ingroup_idt_threshold is None:
+        ingroup_idt_threshold = (
+            DEFAULT_INGROUP_IDT_THRESHOLD if idt_threshold is None
+            else idt_threshold
+        )
+    if outgroup_idt_threshold is None:
+        outgroup_idt_threshold = (
+            DEFAULT_OUTGROUP_IDT_THRESHOLD if idt_threshold is None
+            else idt_threshold
+        )
+    return (
+        idt_threshold,
+        validate_identity_threshold(ingroup_idt_threshold),
+        validate_identity_threshold(outgroup_idt_threshold),
+    )
+
+
 def evaluate_filter_status(
     slot_map: Dict[str, dict],
     identity_values: Dict[str, str],
-    idt_threshold: float = 80.0,
+    idt_threshold: Optional[float] = None,
     *,
     ingroup_idt_threshold: Optional[float] = None,
     outgroup_idt_threshold: Optional[float] = None,
-    min_idt_gap_between_out_in: float = 0.0,
+    min_idt_gap_between_out_in: float = DEFAULT_MIN_IDT_GAP,
 ) -> Tuple[Dict[str, object], List[str]]:
-    idt_threshold = validate_identity_threshold(idt_threshold)
-    ingroup_threshold = validate_identity_threshold(
-        idt_threshold if ingroup_idt_threshold is None else ingroup_idt_threshold
-    )
-    outgroup_threshold = validate_identity_threshold(
-        idt_threshold if outgroup_idt_threshold is None else outgroup_idt_threshold
+    """Evaluate the trio with strict identity percentages and gap thresholds."""
+    idt_threshold, ingroup_threshold, outgroup_threshold = (
+        resolve_identity_thresholds(
+            idt_threshold, ingroup_idt_threshold, outgroup_idt_threshold,
+        )
     )
     gap_threshold = validate_identity_threshold(min_idt_gap_between_out_in)
     issues: List[str] = []
@@ -297,7 +326,11 @@ def format_cell(value) -> str:
     return str(value)
 
 
-def screen_row(row: Dict[str, str], idt_threshold: float = 80.0, **options) -> Dict[str, str]:
+def screen_row(
+    row: Dict[str, str], idt_threshold: Optional[float] = None,
+    **options,
+) -> Dict[str, str]:
+    """Apply the selection rule to a TSV row and format its verdict."""
     slot_map = {
         slot: {"raw_organism_name": row.get(column, "")}
         for slot, column in zip(SLOTS, GENUS_COLUMNS)
@@ -326,21 +359,25 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--idt-threshold",
         type=validate_identity_threshold,
-        default=80.0,
-        help="Common identity threshold (default: 80); individual thresholds take precedence.",
+        help="Optional common identity threshold. Individual thresholds "
+             "take precedence.",
     )
     parser.add_argument(
         "--ingroup-idt-threshold", type=validate_identity_threshold,
-        help="Ingroup identity must strictly exceed this (default: common threshold, 80).",
+        help="Ingroup identity must strictly exceed this (default: 90, "
+             "or the supplied common threshold).",
     )
     parser.add_argument(
         "--outgroup-idt-threshold", type=validate_identity_threshold,
-        help="Both outgroup-ingroup identities must strictly exceed this (default: common threshold, 80).",
+        help="Both outgroup-ingroup identities must strictly exceed this "
+             "(default: 85, or the supplied common threshold).",
     )
     parser.add_argument(
-        "--min-idt-gap-between-out-in", type=validate_identity_threshold, default=0.0,
-        help="Both ingroup minus outgroup-ingroup identity gaps must exceed this in percentage points "
-             "(default: 0); exempt when ingroups share a genus distinct from the outgroup.",
+        "--min-idt-gap-between-out-in", type=validate_identity_threshold,
+        default=DEFAULT_MIN_IDT_GAP,
+        help="Both ingroup minus outgroup-ingroup identity gaps must exceed "
+             "this in percentage points (default: 1). Exempt when ingroups "
+             "share a genus distinct from the outgroup.",
     )
     parser.add_argument(
         "--out",
@@ -392,10 +429,13 @@ def main() -> int:
             handle.close()
 
     retained = sum(1 for row in rows if row["excluded"] == "FALSE")
+    _, ingroup_threshold, outgroup_threshold = resolve_identity_thresholds(
+        args.idt_threshold, args.ingroup_idt_threshold,
+        args.outgroup_idt_threshold,
+    )
     print(
         f"{len(rows)} trios screened at ingroup/outgroup thresholds "
-        f"{args.idt_threshold if args.ingroup_idt_threshold is None else args.ingroup_idt_threshold}/"
-        f"{args.idt_threshold if args.outgroup_idt_threshold is None else args.outgroup_idt_threshold}, "
+        f"{ingroup_threshold}/{outgroup_threshold}, "
         f"out-in gap > {args.min_idt_gap_between_out_in}: "
         f"{retained} retained, {len(rows) - retained} excluded.",
         file=sys.stderr,

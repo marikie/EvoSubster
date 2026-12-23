@@ -66,9 +66,10 @@ Use complete NCBI taxon names as leaf labels. Replace spaces with underscores
 ```
 
 EvoSubster selects assemblies from NCBI metadata, downloads genomes as needed,
-and runs each selected trio. By default, all three pairwise identities must
-exceed 80%. The ingroups must also be more similar to each other than either
-is to the outgroup, unless they share a genus distinct from the outgroup’s.
+and runs each selected trio. By default, the ingroup identity must exceed 90%,
+and both outgroup–ingroup identities must exceed 85%. The ingroup identity
+must also exceed each outgroup–ingroup identity by more than 1 percentage
+point, unless the ingroups share a genus distinct from the outgroup’s.
 
 Review the selection decisions in
 `results/cichlid_example/trio_selection/selected_trios.tsv`.

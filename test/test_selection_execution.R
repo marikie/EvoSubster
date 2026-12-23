@@ -11,10 +11,12 @@ stopifnot(
   identical(info$identity_source, "last-train-penultimate"),
   identical(info$command, "Rscript src/select/trio_selection.R --tree input.nwk"),
   setequal(info$settings$key, names(defaults)),
-  entry(info, "ingroup_idt_threshold")$value == "80",
+  entry(info, "idt_threshold")$value == "none",
+  entry(info, "idt_threshold")$source == "unspecified",
+  entry(info, "ingroup_idt_threshold")$value == "90",
   entry(info, "ingroup_idt_threshold")$source == "default",
-  entry(info, "outgroup_idt_threshold")$value == "80",
-  entry(info, "min_idt_gap_between_out_in")$value == "0",
+  entry(info, "outgroup_idt_threshold")$value == "85",
+  entry(info, "min_idt_gap_between_out_in")$value == "1",
   entry(info, "max_outgroup_tries")$value == "5",
   entry(info, "ingroup_pairing")$value == "matching",
   entry(info, "min_rel_contig_n50")$value == "0 (off)",
@@ -150,7 +152,10 @@ local({
          "--keep-unused-species-data"), script_path = "src/select/trio_selection.R")
   contents <- pdf_text(file.path(work, "selected_trios.pdf"))
   stopifnot(grepl("Ingroup identity > 90% [specified]", contents, fixed = TRUE),
-            grepl("Outgroup-ingroup identity > 80% [default]", contents, fixed = TRUE),
+            grepl("Outgroup-ingroup identity > 85% [default]",
+                  contents, fixed = TRUE),
+            grepl("Identity gap > 1 percentage point",
+                  contents, fixed = TRUE),
             grepl("Rscript src/select/trio_selection.R", contents, fixed = TRUE))
 })
 

@@ -27,6 +27,7 @@ record_selection_execution <- function(opts, argv, script_path) {
     key <- keys[i]
     value <- opts[[key]]
     origin <- if (is.null(specified)) "not recorded" else if (key %in% specified) "specified" else "default"
+    if (key == "idt_threshold" && is.null(value)) origin <- "unspecified"
     if (key %in% c("ingroup_idt_threshold", "outgroup_idt_threshold") &&
         !key %in% specified && "idt_threshold" %in% specified) origin <- "from --idt-threshold"
     if (key == "train_cache_dir" && (is.null(value) || !nzchar(value))) {

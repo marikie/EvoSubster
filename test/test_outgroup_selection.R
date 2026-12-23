@@ -122,7 +122,7 @@ fetch <- list(
   counters = local({ e <- new.env(); e$trains <- 0L; e$downloads <- 0L; e })
 )
 
-opts <- modifyList(defaults, list(idt_threshold = 80, max_outgroup_tries = 5,
+opts <- modifyList(defaults, list(max_outgroup_tries = 5,
                                   out_dir = tempfile("ts_test_")))
 dir.create(opts$out_dir, recursive = TRUE, showWarnings = FALSE)
 
@@ -133,11 +133,17 @@ check(nrow(ab) == 1 && ab$out_tip == "D",
       "(A,B) outgroup is D (nearest C skipped as too-close)")
 check(nrow(ab) == 1 && ab$outgroup_tries == "2",
       "(A,B) tried 2 candidates before the first pass")
+check(nrow(ab) == 1 && as.numeric(ab$ingroup_idt_threshold_value) == 90 &&
+        as.numeric(ab$outgroup_idt_threshold_value) == 85 &&
+        as.numeric(ab$min_idt_gap_between_out_in_value) == 1 &&
+        is.na(ab$idt_threshold_value),
+      "selected trio records default thresholds with no common threshold")
 
 # --- threshold options and their boundary behavior -------------------------
 parsed <- parse_args(c("--tree", "example.nwk"))
-check(parsed$ingroup_idt_threshold == 80 && parsed$outgroup_idt_threshold == 80 &&
-        parsed$min_idt_gap_between_out_in == 0, "identity defaults are 80/80/0")
+check(is.null(parsed$idt_threshold) && parsed$ingroup_idt_threshold == 90 &&
+        parsed$outgroup_idt_threshold == 85 &&
+        parsed$min_idt_gap_between_out_in == 1, "identity defaults are 90/85/1")
 for (args in list(
   c("--idt-threshold", "99", "--ingroup-idt-threshold", "94", "--outgroup-idt-threshold", "89"),
   c("--ingroup-idt-threshold", "94", "--outgroup-idt-threshold", "89", "--idt-threshold", "99")
@@ -164,6 +170,9 @@ for (option in c("--idt-threshold", "--ingroup-idt-threshold", "--outgroup-idt-t
 
 # C now has correct ordering, but one of its gaps is too small. D must be tried.
 idt_tbl[c("a|c", "b|c")] <- c(92, 94)
+sel <- select_trios(tree, leaves, opts, fetch = fetch)
+check(nrow(sel) == 1 && sel$out_tip == "D",
+      "gap equal to the default threshold fails")
 gap_opts <- modifyList(opts, list(min_idt_gap_between_out_in = 2))
 sel <- select_trios(tree, leaves, gap_opts, fetch = fetch)
 check(nrow(sel) == 1 && sel$out_tip == "D" && sel$outgroup_tries == "2",
@@ -173,6 +182,16 @@ check(nrow(sel) == 1 && as.numeric(sel$idt_gap_12) == 5 && as.numeric(sel$idt_ga
       "selected trio records both gaps and the applied gap threshold")
 sel <- select_trios(tree, leaves, modifyList(gap_opts, list(min_idt_gap_between_out_in = 5)), fetch)
 check(nrow(sel) == 0, "gap equal to configured threshold fails")
+
+# The default absolute thresholds reject equality at either ingroup or
+# outgroup identity, even if the gaps are large enough.
+idt_tbl[c("a|b", "a|c", "b|c")] <- c(90, 86, 86)
+sel <- select_trios(tree, leaves, opts, fetch = fetch)
+check(nrow(sel) == 0, "ingroup identity equal to the default threshold fails")
+idt_tbl[c("a|b", "a|c", "b|c")] <- c(95, 85, 86)
+sel <- select_trios(tree, leaves, opts, fetch = fetch)
+check(nrow(sel) == 1 && sel$out_tip == "D",
+      "outgroup identity equal to the default threshold fails")
 
 # An absolute outgroup failure closes the search window before D is trained.
 idt_tbl[c("a|c", "b|c")] <- c(89, 89)

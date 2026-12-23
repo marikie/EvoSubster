@@ -2,10 +2,10 @@
 
 defaults <- list(
   tree = NULL,
-  idt_threshold = 80,
+  idt_threshold = NULL,
   ingroup_idt_threshold = NULL,
   outgroup_idt_threshold = NULL,
-  min_idt_gap_between_out_in = 0,
+  min_idt_gap_between_out_in = 1,
   max_outgroup_tries = 5,
   ingroup_pairing = "matching",
   min_rel_contig_n50 = 0,
@@ -27,11 +27,18 @@ usage <- function() {
     "                          with spaces encoded as underscores (for example,",
     "                          Chaunax_sp._Z400). Legacy accession-suffixed trees must first",
     "                          be converted with src/select/strip_newick_accessions.py.",
-    "  --idt-threshold N       Common identity threshold (default: 80); individual values override it.",
-    "  --ingroup-idt-threshold N  Ingroup identity must strictly exceed this (default: 80).",
-    "  --outgroup-idt-threshold N  Both outgroup-ingroup identities must strictly exceed this (default: 80).",
-    "  --min-idt-gap-between-out-in N  Both ingroup minus outgroup-ingroup identity gaps must",
-    "                          strictly exceed N percentage points (default: 0). Exempt when",
+    "  --idt-threshold N       Common identity threshold (optional).",
+    "                          Individual thresholds override it.",
+    "  --ingroup-idt-threshold N",
+    "                          Ingroup identity must strictly exceed N",
+    "                          (default: 90).",
+    "  --outgroup-idt-threshold N",
+    "                          Both outgroup-ingroup identities must strictly",
+    "                          exceed N (default: 85).",
+    "  --min-idt-gap-between-out-in N",
+    "                          Both ingroup minus outgroup-ingroup identity",
+    "                          gaps must strictly exceed N percentage points",
+    "                          (default: 1). Exempt when",
     "                          ingroups share a genus distinct from the outgroup.",
     "  --max-outgroup-tries N  Give up on an ingroup pair after training this many outgroup",
     "                          candidates without a thesis-rule pass (default: 5). Caps the",
@@ -119,11 +126,17 @@ normalize_identity_options <- function(opts) {
   }
   opts$max_outgroup_tries <- tries
   # Resolve only after parsing: individual settings win regardless of CLI order.
-  if (is.null(opts$ingroup_idt_threshold)) opts$ingroup_idt_threshold <- opts$idt_threshold
-  if (is.null(opts$outgroup_idt_threshold)) opts$outgroup_idt_threshold <- opts$idt_threshold
+  common <- opts$idt_threshold
+  if (is.null(opts$ingroup_idt_threshold)) {
+    opts$ingroup_idt_threshold <- if (is.null(common)) 90 else common
+  }
+  if (is.null(opts$outgroup_idt_threshold)) {
+    opts$outgroup_idt_threshold <- if (is.null(common)) 85 else common
+  }
   for (key in c("idt_threshold", "ingroup_idt_threshold", "outgroup_idt_threshold",
                 "min_idt_gap_between_out_in")) {
     value <- opts[[key]]
+    if (key == "idt_threshold" && is.null(value)) next
     if (length(value) != 1L || !is.finite(value) || value < 0 || value > 100) {
       stop("--", gsub("_", "-", key), " must be a finite number in [0, 100].", call. = FALSE)
     }

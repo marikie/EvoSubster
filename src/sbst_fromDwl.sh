@@ -104,13 +104,18 @@ Tree mode:
                        Leaf labels must be accession-free complete taxon names with spaces
                        encoded as underscores (for example, Chaunax_sp._Z400). Convert
                        legacy accession-suffixed trees with strip_newick_accessions.py.
-  --idt-threshold N    Common identity threshold (default: 80); individual values override it.
-  --ingroup-idt-threshold N  Ingroup identity must strictly exceed this (default: 80).
-  --outgroup-idt-threshold N  Both outgroup-ingroup identities must strictly exceed this (default: 80).
+  --idt-threshold N    Common identity threshold (optional).
+                       Individual thresholds override it.
+  --ingroup-idt-threshold N
+                       Ingroup identity must strictly exceed N (default: 90).
+  --outgroup-idt-threshold N
+                       Both outgroup-ingroup identities must strictly exceed N
+                       (default: 85).
   --min-idt-gap-between-out-in N
                        Both ingroup minus outgroup-ingroup identity gaps must strictly exceed
-                       N percentage points (default: 0). Exempt when ingroups share a genus
-                       distinct from the outgroup. Absolute thresholds still apply.
+                       N percentage points (default: 1). Exempt when ingroups
+                       share a genus distinct from the outgroup.
+                       Absolute thresholds still apply.
   --max-outgroup-tries N  Give up on an ingroup pair after training this many outgroup
                        candidates without a thesis-rule pass (default: 5). Per-pair cost cap.
   --ingroup-pairing MODE  Which ingroup couples to consider: 'matching' (default; greedy
